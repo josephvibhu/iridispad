@@ -61,8 +61,8 @@ body {
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, #0044ff, #00e5ff, #00e600, #ff2442, #ff00cc);
-  opacity: 0.9;
+  background: linear-gradient(90deg, #ff3b5c, #ff7a1a, #ffc61a, #3ddc84, #12c7d6, #2f7bff, #7b5cff, #d94bd0);
+  opacity: 0.95;
 }
 
 .brand {

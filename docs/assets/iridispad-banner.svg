@@ -1,145 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360">
-  <defs>
-    <linearGradient id="heroBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#050914" />
-      <stop offset="50%" stop-color="#0D1730" />
-      <stop offset="100%" stop-color="#060B18" />
-    </linearGradient>
-
-    <linearGradient id="irisBar" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#0044FF" />
-      <stop offset="26%" stop-color="#00E5FF" />
-      <stop offset="52%" stop-color="#00E600" />
-      <stop offset="78%" stop-color="#FF2442" />
-      <stop offset="100%" stop-color="#FF00CC" />
-    </linearGradient>
-
-    <radialGradient id="glowBlue" cx="18%" cy="50%" r="42%">
-      <stop offset="0%" stop-color="#0044FF" stop-opacity="0.26" />
-      <stop offset="100%" stop-color="#0044FF" stop-opacity="0" />
-    </radialGradient>
-
-    <radialGradient id="glowPink" cx="84%" cy="45%" r="38%">
-      <stop offset="0%" stop-color="#FF00CC" stop-opacity="0.20" />
-      <stop offset="100%" stop-color="#FF00CC" stop-opacity="0" />
-    </radialGradient>
-
-    <filter id="hGlow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="6" result="blur" />
-      <feMerge>
-        <feMergeNode in="blur" />
-        <feMergeNode in="SourceGraphic" />
-      </feMerge>
-    </filter>
-  </defs>
-
-  <rect width="1280" height="360" rx="24" fill="url(#heroBg)" />
-  <rect width="1280" height="360" rx="24" fill="url(#glowBlue)" />
-  <rect width="1280" height="360" rx="24" fill="url(#glowPink)" />
-  <rect x="0" y="0" width="1280" height="5" fill="url(#irisBar)" />
-  <rect x="1.5" y="1.5" width="1277" height="357" rx="23" fill="none" stroke="#94A3B8" stroke-opacity="0.18" stroke-width="2" />
-
-  <!-- Subtle Grid -->
-  <g stroke="#94A3B8" stroke-opacity="0.05" stroke-width="1">
-    <line x1="0" y1="90" x2="1280" y2="90" />
-    <line x1="0" y1="180" x2="1280" y2="180" />
-    <line x1="0" y1="270" x2="1280" y2="270" />
-    <line x1="340" y1="0" x2="340" y2="360" />
-    <line x1="760" y1="0" x2="760" y2="360" />
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="IridisPad GitHub banner">
+  <rect width="1280" height="320" fill="#0E1018" />
+  <g transform="translate(72, 48) scale(0.411765) translate(-128, -128)">
+    <circle cx="400" cy="400" r="215" fill="none" stroke="#FF3B5C" stroke-width="110" stroke-dasharray="146.9 1204" transform="rotate(-109.57 400 400)" />
+    <circle cx="400" cy="400" r="215" fill="none" stroke="#FF7A1A" stroke-width="110" stroke-dasharray="146.9 1204" transform="rotate(-64.57 400 400)" />
+    <circle cx="400" cy="400" r="215" fill="none" stroke="#FFC61A" stroke-width="110" stroke-dasharray="146.9 1204" transform="rotate(-19.57 400 400)" />
+    <circle cx="400" cy="400" r="215" fill="none" stroke="#3DDC84" stroke-width="110" stroke-dasharray="146.9 1204" transform="rotate(25.43 400 400)" />
+    <circle cx="400" cy="400" r="215" fill="none" stroke="#12C7D6" stroke-width="110" stroke-dasharray="146.9 1204" transform="rotate(70.43 400 400)" />
+    <circle cx="400" cy="400" r="215" fill="none" stroke="#2F7BFF" stroke-width="110" stroke-dasharray="146.9 1204" transform="rotate(115.43 400 400)" />
+    <circle cx="400" cy="400" r="215" fill="none" stroke="#7B5CFF" stroke-width="110" stroke-dasharray="146.9 1204" transform="rotate(160.43 400 400)" />
+    <circle cx="400" cy="400" r="215" fill="none" stroke="#D94BD0" stroke-width="110" stroke-dasharray="146.9 1204" transform="rotate(205.43 400 400)" />
+    <path fill="#F5F6FA" d="M368 296h64a10 10 0 0 1 10 10v52h52a10 10 0 0 1 10 10v64a10 10 0 0 1-10 10h-52v52a10 10 0 0 1-10 10h-64a10 10 0 0 1-10-10v-52h-52a10 10 0 0 1-10-10v-64a10 10 0 0 1 10-10h52v-52a10 10 0 0 1 10-10z" />
+    <circle cx="400" cy="400" r="20" fill="#0E1018" />
   </g>
-
-  <!-- LEFT: Hero Text (QR Mobile Gamepad First!) -->
-  <g transform="translate(56, 52)">
-    <rect x="0" y="0" width="332" height="32" rx="16" fill="#0F172A" stroke="#00E600" stroke-opacity="0.6" stroke-width="1.4" />
-    <circle cx="18" cy="16" r="5" fill="#00E600" />
-    <text x="32" y="21" fill="#86EFAC" font-family="'Segoe UI', Inter, system-ui, sans-serif" font-size="13.5" font-weight="700">SCAN QR → PLAY • ZERO PHONE APP INSTALL</text>
-
-    <text x="0" y="96" fill="#F8FAFC" font-family="'Segoe UI', Inter, system-ui, sans-serif" font-size="68" font-weight="800" letter-spacing="-1.5">IridisPad</text>
-    <rect x="2" y="110" width="290" height="5.5" rx="3" fill="url(#irisBar)" filter="url(#hGlow)" />
-
-    <text x="2" y="152" fill="#E2E8F0" font-family="'Segoe UI', Inter, system-ui, sans-serif" font-size="24" font-weight="600">
-      Turn Any Phone Into a Zero-Lag PC Gamepad via QR Code
-    </text>
-    <text x="2" y="184" fill="#94A3B8" font-family="'Segoe UI', Inter, system-ui, sans-serif" font-size="17" font-weight="400">
-      Open-source PC Remote alternative • WebRTC UDP &amp; 1ms USB • Auto-slots with PS4 Bluetooth
-    </text>
-
-    <g transform="translate(0, 214)" font-family="'Segoe UI', Inter, system-ui, sans-serif" font-size="13.5" font-weight="600">
-      <rect x="0" y="0" width="160" height="34" rx="17" fill="#0F172A" stroke="#0044FF" stroke-opacity="0.7" stroke-width="1.4" />
-      <text x="80" y="21.5" text-anchor="middle" fill="#93C5FD">No APK / No Ads</text>
-
-      <rect x="172" y="0" width="182" height="34" rx="17" fill="#0F172A" stroke="#00E600" stroke-opacity="0.65" stroke-width="1.4" />
-      <text x="263" y="21.5" text-anchor="middle" fill="#86EFAC">WebRTC UDP + 1ms USB</text>
-
-      <rect x="366" y="0" width="154" height="34" rx="17" fill="#0F172A" stroke="#FF00CC" stroke-opacity="0.65" stroke-width="1.4" />
-      <text x="443" y="21.5" text-anchor="middle" fill="#F9A8D4">~29 MB Tray RAM</text>
-
-      <rect x="532" y="0" width="174" height="34" rx="17" fill="#0F172A" stroke="#FF2442" stroke-opacity="0.65" stroke-width="1.4" />
-      <text x="619" y="21.5" text-anchor="middle" fill="#FCA5A5">PS4 BT Auto-Repair</text>
-    </g>
-  </g>
-
-  <!-- RIGHT: Stylized QR -> Landscape Phone Gamepad Visual -->
-  <g transform="translate(822, 42)">
-    <!-- Mini QR Card -->
-    <rect x="0" y="24" width="128" height="148" rx="16" fill="#0F172A" stroke="#38BDF8" stroke-opacity="0.5" stroke-width="1.5" />
-    <rect x="16" y="38" width="96" height="96" rx="10" fill="#FFFFFF" />
-    <!-- Crisp Stylized QR Pattern -->
-    <g fill="#0B1020">
-      <rect x="24" y="46" width="24" height="24" rx="3" />
-      <rect x="29" y="51" width="14" height="14" fill="#FFFFFF" />
-      <rect x="32" y="54" width="8" height="8" />
-      <rect x="80" y="46" width="24" height="24" rx="3" />
-      <rect x="85" y="51" width="14" height="14" fill="#FFFFFF" />
-      <rect x="88" y="54" width="8" height="8" />
-      <rect x="24" y="102" width="24" height="24" rx="3" />
-      <rect x="29" y="107" width="14" height="14" fill="#FFFFFF" />
-      <rect x="32" y="110" width="8" height="8" />
-      <rect x="56" y="48" width="8" height="8" />
-      <rect x="66" y="56" width="8" height="8" />
-      <rect x="54" y="68" width="10" height="10" />
-      <rect x="68" y="74" width="10" height="10" />
-      <rect x="84" y="78" width="16" height="8" />
-      <rect x="54" y="88" width="12" height="10" />
-      <rect x="72" y="96" width="12" height="12" />
-      <rect x="90" y="96" width="12" height="10" />
-      <rect x="56" y="110" width="10" height="14" />
-      <rect x="76" y="114" width="24" height="10" />
-    </g>
-    <text x="64" y="156" text-anchor="middle" fill="#93C5FD" font-family="'Segoe UI', Inter, sans-serif" font-size="11.5" font-weight="700">1. SCAN QR</text>
-
-    <!-- Glowing Wireless Connector Arrow -->
-    <path d="M 136 98 L 170 98" stroke="url(#irisBar)" stroke-width="4" stroke-linecap="round" filter="url(#hGlow)" />
-    <polygon points="168,90 182,98 168,106" fill="#FF00CC" />
-
-    <!-- Landscape Phone Gamepad Mockup -->
-    <g transform="translate(188, 22)">
-      <rect x="0" y="0" width="228" height="146" rx="24" fill="#091022" stroke="url(#irisBar)" stroke-width="2.5" />
-      <!-- Top glowing lightbar on phone -->
-      <rect x="56" y="10" width="116" height="7" rx="3.5" fill="url(#irisBar)" filter="url(#hGlow)" />
-      <!-- Triggers & Bumpers -->
-      <rect x="14" y="24" width="44" height="22" rx="7" fill="#1E293B" stroke="#38BDF8" stroke-opacity="0.5" />
-      <text x="36" y="39" text-anchor="middle" fill="#E2E8F0" font-family="'Segoe UI', sans-serif" font-size="10" font-weight="700">LT</text>
-      <rect x="170" y="24" width="44" height="22" rx="7" fill="#1E293B" stroke="#FF00CC" stroke-opacity="0.5" />
-      <text x="192" y="39" text-anchor="middle" fill="#E2E8F0" font-family="'Segoe UI', sans-serif" font-size="10" font-weight="700">RT</text>
-      <!-- Left Analog Stick -->
-      <circle cx="52" cy="96" r="28" fill="#0B1328" stroke="#38BDF8" stroke-opacity="0.6" stroke-width="2" />
-      <circle cx="52" cy="96" r="13" fill="#38BDF8" />
-      <!-- Right Analog Stick -->
-      <circle cx="118" cy="108" r="20" fill="#0B1328" stroke="#FF00CC" stroke-opacity="0.6" stroke-width="2" />
-      <circle cx="118" cy="108" r="9" fill="#FF00CC" />
-      <!-- Right Face Buttons -->
-      <circle cx="182" cy="68" r="10" fill="#00E600" />
-      <circle cx="204" cy="88" r="10" fill="#FF2442" />
-      <circle cx="182" cy="108" r="10" fill="#0066FF" />
-      <circle cx="160" cy="88" r="10" fill="#FF00CC" />
-      <text x="114" y="168" text-anchor="middle" fill="#86EFAC" font-family="'Segoe UI', Inter, sans-serif" font-size="12" font-weight="700">2. INSTANT FULLSCREEN PAD</text>
-    </g>
-
-    <!-- Bottom Caption Pill -->
-    <rect x="14" y="218" width="388" height="44" rx="12" fill="#0F172A" stroke="#94A3B8" stroke-opacity="0.22" />
-    <text x="208" y="245" text-anchor="middle" fill="#E2E8F0" font-family="'Segoe UI', Inter, sans-serif" font-size="13.5" font-weight="600">
-      Works for EA FC 26 • Steam • Epic • Local 4P Co-op
-    </text>
-  </g>
+  <text x="352" y="182" fill="#F5F6FA" font-family="'Sora', 'Segoe UI', Inter, system-ui, sans-serif" font-size="108" font-weight="700" letter-spacing="-3">IridisPad</text>
+  <text x="354" y="226" fill="#B4BACB" font-family="'Sora', 'Segoe UI', Inter, system-ui, sans-serif" font-size="23" font-weight="400">PS4 Bluetooth auto-repair, lightbar sync and a UDP mobile gamepad</text>
 </svg>

@@ -1,112 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <defs>
-    <radialGradient id="bgGrad" cx="50%" cy="35%" r="72%">
-      <stop offset="0%" stop-color="#13203d" />
-      <stop offset="65%" stop-color="#090f1f" />
-      <stop offset="100%" stop-color="#050811" />
-    </radialGradient>
-
-    <!-- Official IridisPad 4-Player Iris Prismatic Spectrum (P1 Blue -> P4 Pink -> P2 Red -> P3 Green) -->
-    <linearGradient id="irisSpectrum" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#0044FF" />
-      <stop offset="34%" stop-color="#00E5FF" />
-      <stop offset="66%" stop-color="#00E600" />
-      <stop offset="84%" stop-color="#FF00CC" />
-      <stop offset="100%" stop-color="#FF0000" />
-    </linearGradient>
-
-    <linearGradient id="irisLightbar" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#0044FF" />
-      <stop offset="33%" stop-color="#FF0000" />
-      <stop offset="66%" stop-color="#00E600" />
-      <stop offset="100%" stop-color="#FF00CC" />
-    </linearGradient>
-
-    <linearGradient id="wingLeft" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38BDF8" />
-      <stop offset="55%" stop-color="#0044FF" />
-      <stop offset="100%" stop-color="#7C3AED" />
-    </linearGradient>
-
-    <linearGradient id="wingRight" x1="100%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FF00CC" />
-      <stop offset="55%" stop-color="#FF0044" />
-      <stop offset="100%" stop-color="#00E600" />
-    </linearGradient>
-
-    <linearGradient id="padBody" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#1E293B" />
-      <stop offset="100%" stop-color="#0B1224" />
-    </linearGradient>
-
-    <filter id="glowStrong" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="10" result="blur" />
-      <feMerge>
-        <feMergeNode in="blur" />
-        <feMergeNode in="SourceGraphic" />
-      </feMerge>
-    </filter>
-    <filter id="glowSoft" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="5" result="blur" />
-      <feMerge>
-        <feMergeNode in="blur" />
-        <feMergeNode in="SourceGraphic" />
-      </feMerge>
-    </filter>
-  </defs>
-
-  <!-- Rounded App Tile Background -->
-  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bgGrad)" />
-  <rect x="8" y="8" width="496" height="496" rx="104" fill="none" stroke="url(#irisLightbar)" stroke-opacity="0.32" stroke-width="4" />
-
-  <!-- Radiant Iris Prismatic Halo Arc (Rainbow Bridge of Iris) -->
-  <path d="M 96 226 A 164 164 0 0 1 416 226" fill="none" stroke="url(#irisLightbar)" stroke-width="18" stroke-linecap="round" filter="url(#glowStrong)" opacity="0.95" />
-  <path d="M 122 232 A 136 136 0 0 1 390 232" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.45" />
-
-  <!-- Left Messenger Wing (Iris Swiftness) -->
-  <g filter="url(#glowSoft)">
-    <path d="M 136 228 L 46 154 C 72 192 98 214 134 242 Z" fill="url(#wingLeft)" />
-    <path d="M 132 252 L 54 206 C 78 238 102 254 132 270 Z" fill="url(#wingLeft)" opacity="0.86" />
-    <path d="M 134 276 L 74 252 C 94 276 112 288 138 296 Z" fill="url(#wingLeft)" opacity="0.68" />
-  </g>
-
-  <!-- Right Messenger Wing (Iris Swiftness) -->
-  <g filter="url(#glowSoft)">
-    <path d="M 376 228 L 466 154 C 440 192 414 214 378 242 Z" fill="url(#wingRight)" />
-    <path d="M 380 252 L 458 206 C 434 238 410 254 380 270 Z" fill="url(#wingRight)" opacity="0.86" />
-    <path d="M 378 276 L 438 252 C 418 276 400 288 374 296 Z" fill="url(#wingRight)" opacity="0.68" />
-  </g>
-
-  <!-- Stylized Minimalist Gamepad Silhouette -->
-  <path d="M 164 212
-           C 192 204, 320 204, 348 212
-           C 382 222, 404 258, 412 316
-           C 418 360, 396 392, 366 392
-           C 340 392, 324 366, 306 344
-           C 298 334, 286 330, 256 330
-           C 226 330, 214 334, 206 344
-           C 188 366, 172 392, 146 392
-           C 116 392, 94 360, 100 316
-           C 108 258, 130 222, 164 212 Z"
-        fill="url(#padBody)" stroke="#E2E8F0" stroke-opacity="0.22" stroke-width="5" />
-
-  <!-- Glowing PS4-Style Central Lightbar Strip -->
-  <rect x="206" y="218" width="100" height="16" rx="8" fill="url(#irisLightbar)" filter="url(#glowSoft)" />
-  <rect x="218" y="222" width="76" height="5" rx="2.5" fill="#FFFFFF" opacity="0.65" />
-
-  <!-- Crisp Left D-Pad -->
-  <g fill="#E2E8F0">
-    <rect x="164" y="266" width="18" height="52" rx="5" />
-    <rect x="147" y="283" width="52" height="18" rx="5" />
-  </g>
-
-  <!-- Crisp Right 4-Player-Colored Action Cluster -->
-  <circle cx="338" cy="272" r="11" fill="#00E600" />
-  <circle cx="364" cy="292" r="11" fill="#FF0000" />
-  <circle cx="338" cy="312" r="11" fill="#0044FF" />
-  <circle cx="312" cy="292" r="11" fill="#FF00CC" />
-
-  <!-- Dual Symmetric Analog Rings -->
-  <circle cx="222" cy="306" r="16" fill="#070B14" stroke="#38BDF8" stroke-width="4" />
-  <circle cx="290" cy="306" r="16" fill="#070B14" stroke="#FF00CC" stroke-width="4" />
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-label="IridisPad logo">
+  <rect width="800" height="800" rx="176" fill="#0E1018" />
+  <circle cx="400" cy="400" r="215" fill="none" stroke="#FF3B5C" stroke-width="110" stroke-dasharray="146.9 1204" transform="rotate(-109.57 400 400)" />
+  <circle cx="400" cy="400" r="215" fill="none" stroke="#FF7A1A" stroke-width="110" stroke-dasharray="146.9 1204" transform="rotate(-64.57 400 400)" />
+  <circle cx="400" cy="400" r="215" fill="none" stroke="#FFC61A" stroke-width="110" stroke-dasharray="146.9 1204" transform="rotate(-19.57 400 400)" />
+  <circle cx="400" cy="400" r="215" fill="none" stroke="#3DDC84" stroke-width="110" stroke-dasharray="146.9 1204" transform="rotate(25.43 400 400)" />
+  <circle cx="400" cy="400" r="215" fill="none" stroke="#12C7D6" stroke-width="110" stroke-dasharray="146.9 1204" transform="rotate(70.43 400 400)" />
+  <circle cx="400" cy="400" r="215" fill="none" stroke="#2F7BFF" stroke-width="110" stroke-dasharray="146.9 1204" transform="rotate(115.43 400 400)" />
+  <circle cx="400" cy="400" r="215" fill="none" stroke="#7B5CFF" stroke-width="110" stroke-dasharray="146.9 1204" transform="rotate(160.43 400 400)" />
+  <circle cx="400" cy="400" r="215" fill="none" stroke="#D94BD0" stroke-width="110" stroke-dasharray="146.9 1204" transform="rotate(205.43 400 400)" />
+  <path fill="#F5F6FA" d="M368 296h64a10 10 0 0 1 10 10v52h52a10 10 0 0 1 10 10v64a10 10 0 0 1-10 10h-52v52a10 10 0 0 1-10 10h-64a10 10 0 0 1-10-10v-52h-52a10 10 0 0 1-10-10v-64a10 10 0 0 1 10-10h52v-52a10 10 0 0 1 10-10z" />
+  <circle cx="400" cy="400" r="20" fill="#0E1018" />
 </svg>

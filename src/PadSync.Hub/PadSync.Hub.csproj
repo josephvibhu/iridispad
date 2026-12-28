@@ -21,7 +21,7 @@
     <AssemblyName>IridisPad</AssemblyName>
     <RootNamespace>PadSync.Hub</RootNamespace>
     <ApplicationIcon>iridispad.ico</ApplicationIcon>
-    <Version>1.5.0</Version>
+    <Version>1.5.1</Version>
     <Product>IridisPad</Product>
     <Description>IridisPad — Ultra-light PS4 Bluetooth Auto-Repair, Calibrated Lightbar Sync, and Low-Latency WebRTC UDP Mobile Gamepad Hub</Description>
   </PropertyGroup>

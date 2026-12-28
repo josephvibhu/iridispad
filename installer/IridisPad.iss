@@ -2,7 +2,7 @@
 ; Build locally with Inno Setup 6 (iscc installer\IridisPad.iss) or automatically via GitHub Actions!
 
 #define MyAppName "IridisPad"
-#define MyAppVersion "1.5.0"
+#define MyAppVersion "1.5.1"
 #define MyAppPublisher "IridisPad Open-Source"
 #define MyAppExeName "IridisPad.exe"
 

@@ -55,7 +55,7 @@ public sealed class DesktopShellForm : Form
         Size = new Size(1340, 860);
         MinimumSize = new Size(920, 620);
         StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Color.FromArgb(7, 11, 20);
+        BackColor = Color.FromArgb(14, 16, 24);
         KeyPreview = true;
 
         Icon? appIcon = TryLoadAppIcon();
@@ -206,7 +206,7 @@ public sealed class DesktopShellForm : Form
                 _webView = new WebView2
                 {
                     Dock = DockStyle.Fill,
-                    DefaultBackgroundColor = Color.FromArgb(7, 11, 20)
+                    DefaultBackgroundColor = Color.FromArgb(14, 16, 24)
                 };
                 Controls.Add(_webView);
             }

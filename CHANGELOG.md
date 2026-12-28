@@ -2,6 +2,10 @@
 
 All notable changes to **IridisPad** are documented here.
 
+## [1.5.1] — New Official Iris-Wheel Logo, Banner & SEO/AEO Website
+- **New Official Brand Identity**: Updated Windows `.ico` (16–256px), Desktop App/Tray icon, Android/iOS PWA icons (`192×192`, `512×512`, `favicon.png`), dashboard 8-color Iris accent bar, GitHub hero banner (Sora typography), and `1200×630` OpenGraph card.
+- **Official Landing Page**: Live at https://josephvibhu.github.io/iridispad/ with QR-first mobile gamepad showcase, comparison matrix, FAQ, Schema.org JSON-LD, and `llms.txt`.
+
 ## [1.5.0] — Official Rebrand to IridisPad & Custom Brand Identity
 - **New Name & Identity — IridisPad**: Named after *Iris* (Greek goddess of the rainbow and swift messenger of Olympus), uniting calibrated PS4 RGB lightbars and lightning-fast wireless controller relaying.
 - **Custom Prismatic Winged Emblem & Icons**: New multi-resolution Windows `.ico` (16–256px), Android/iOS PWA icons (`192×192`, `512×512`, `favicon.png`), prismatic Iris topbar accent in the dashboard, and vector GitHub hero banner.

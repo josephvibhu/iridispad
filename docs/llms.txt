@@ -18,7 +18,7 @@
 - Website: https://josephvibhu.github.io/iridispad/
 - GitHub Repository: https://github.com/josephvibhu/iridispad
 - Latest Release Downloads: https://github.com/josephvibhu/iridispad/releases/latest
-- Windows Installer (v1.5.0): https://github.com/josephvibhu/iridispad/releases/download/v1.5.0/IridisPad-Setup-v1.5.0-win-x64.exe
-- Portable ZIP (v1.5.0): https://github.com/josephvibhu/iridispad/releases/download/v1.5.0/IridisPad-Portable-win-x64.zip
+- Windows Installer (v1.5.1): https://github.com/josephvibhu/iridispad/releases/download/v1.5.1/IridisPad-Setup-v1.5.1-win-x64.exe
+- Portable ZIP (v1.5.1): https://github.com/josephvibhu/iridispad/releases/download/v1.5.1/IridisPad-Portable-win-x64.zip
 - Feedback & Discussions: https://github.com/josephvibhu/iridispad/discussions
 - Bug Reports: https://github.com/josephvibhu/iridispad/issues
