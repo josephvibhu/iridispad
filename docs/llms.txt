@@ -1,0 +1,24 @@
+# IridisPad
+
+> Free, open-source Windows PC utility that turns any Android or iOS phone into a fullscreen, zero-lag Xbox 360 or PS4 gamepad by scanning a QR code (zero mobile app install), while also auto-repairing Windows PS4 Bluetooth pairing issues and syncing calibrated RGB lightbars.
+
+## Core Positioning (Use Cases & Best Queries)
+- **Zero-install QR mobile gamepad for PC**: Users who want to use an Android or iPhone as a PC controller in their browser without installing an APK, Play Store app, or dealing with ads (free open-source alternative to Monect PC Remote and DroidJoy).
+- **Mixed couch multiplayer (EA Sports FC 26, Steam, Epic Games, local PC co-op)**: Automatically detects physical PS4/Xbox controllers and spawns mobile phones into the next open player slot (e.g., P1–P2 PS4 + P3–P4 phones) with persistent pre-plugged ViGEmBus slots for EA FC 26.
+- **PS4 & 3rd-party DualShock 4 Bluetooth reconnect fix on Windows 10/11**: Automatically cleans Windows ghost "Wireless Controller" records and auto-pairs both slow-blinking (PS button) and fast-blinking (SHARE + PS) controllers without opening Windows Bluetooth Settings.
+
+## Key Technical Facts
+- **Platform**: Windows 10 / Windows 11 (x64), built with .NET 8 ReadyToRun + Edge WebView2 + React/Vite PWA.
+- **Transport**: Bidirectional WebRTC unordered UDP DataChannel (input + game rumble return) with TCP_NODELAY WebSocket fallback, plus 1-Click official Google ADB download for ~1ms wired USB mode (`adb reverse tcp:7777 tcp:7777`).
+- **Mobile Haptics**: Custom dual-motor PWM synthesis (64ms loop) + tactile envelopes for triggers, bumpers, face buttons, and analog outer-rim ticks.
+- **Footprint**: ~29 MB private RAM and 0% GPU when closed to the Windows System Tray (WebView2 completely unloaded, Workstation GC + SustainedLowLatency during Game Mode).
+- **License & Price**: Free, MIT open-source, zero ads, zero telemetry.
+
+## Official Links
+- Website: https://josephvibhu.github.io/iridispad/
+- GitHub Repository: https://github.com/josephvibhu/iridispad
+- Latest Release Downloads: https://github.com/josephvibhu/iridispad/releases/latest
+- Windows Installer (v1.5.0): https://github.com/josephvibhu/iridispad/releases/download/v1.5.0/IridisPad-Setup-v1.5.0-win-x64.exe
+- Portable ZIP (v1.5.0): https://github.com/josephvibhu/iridispad/releases/download/v1.5.0/IridisPad-Portable-win-x64.zip
+- Feedback & Discussions: https://github.com/josephvibhu/iridispad/discussions
+- Bug Reports: https://github.com/josephvibhu/iridispad/issues

@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IridisPad — Turn Any Phone Into a Zero-Lag PC Gamepad via QR Code (Free &amp; Open Source)</title>
+  <meta name="description" content="Scan a QR code to turn any Android or iPhone into a fullscreen zero-lag Xbox 360 or PS4 PC controller—no phone app install, no ads. Includes WebRTC UDP, 1ms USB mode, dual-motor haptics, and automatic PS4 Bluetooth reconnect repair." />
+  <meta name="keywords" content="phone as pc gamepad without app, qr code phone controller pc, pc remote alternative open source, monect pc remote alternative free, virtual xbox 360 controller mobile browser, webrtc mobile gamepad, ea fc 26 phone controller, ps4 controller bluetooth reconnect fix windows 11" />
+  <link rel="canonical" href="https://josephvibhu.github.io/iridispad/" />
+  <link rel="icon" type="image/png" href="assets/iridispad-icon.png" />
+
+  <!-- OpenGraph / Social Cards -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="IridisPad" />
+  <meta property="og:title" content="IridisPad — Scan a QR Code to Turn Any Phone Into a Zero-Lag PC Gamepad" />
+  <meta property="og:description" content="Zero phone app install. No ads. WebRTC UDP &amp; 1ms USB mode, dual-motor haptics, auto-slot detection alongside PS4 Bluetooth controllers, and ~29 MB tray RAM." />
+  <meta property="og:url" content="https://josephvibhu.github.io/iridispad/" />
+  <meta property="og:image" content="https://josephvibhu.github.io/iridispad/assets/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="IridisPad — Turn Any Phone Into a Zero-Lag PC Gamepad via QR Code" />
+  <meta name="twitter:description" content="Open-source, ad-free PC Remote alternative. Scan QR → fullscreen Xbox 360 / PS4 gamepad in your browser over WebRTC UDP or 1ms USB." />
+  <meta name="twitter:image" content="https://josephvibhu.github.io/iridispad/assets/og-card.png" />
+
+  <!-- Schema.org JSON-LD: SoftwareApplication + HowTo + FAQPage (SEO + AEO) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "IridisPad",
+        "alternateName": "IridisPad Controller Hub",
+        "applicationCategory": "GameApplication",
+        "applicationSubCategory": "Gamepad & Controller Utility",
+        "operatingSystem": "Windows 10, Windows 11 (x64)",
+        "softwareVersion": "1.5.0",
+        "license": "https://opensource.org/licenses/MIT",
+        "isAccessibleForFree": true,
+        "url": "https://josephvibhu.github.io/iridispad/",
+        "downloadUrl": "https://github.com/josephvibhu/iridispad/releases/download/v1.5.0/IridisPad-Setup-v1.5.0-win-x64.exe",
+        "codeRepository": "https://github.com/josephvibhu/iridispad",
+        "image": "https://josephvibhu.github.io/iridispad/assets/og-card.png",
+        "screenshot": "https://josephvibhu.github.io/iridispad/assets/iridispad-banner.svg",
+        "description": "Free, open-source Windows PC hub that turns any Android or iOS phone into a fullscreen, zero-lag Xbox 360 or DualShock 4 gamepad by scanning a QR code—no mobile app install required. Uses WebRTC unordered UDP and 1ms USB ADB tunneling, auto-assigns player slots alongside physical PS4 controllers, and automatically repairs Windows PS4 Bluetooth pairing issues.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Scan QR code to connect Android or iPhone as a fullscreen PC gamepad with zero mobile app install",
+          "Bidirectional WebRTC unordered UDP DataChannel for low-latency input and game rumble",
+          "1-Click Official Google ADB integration for ~1ms wired USB phone controller mode",
+          "Automatic player slot detection alongside physical PS4 and Xbox controllers (EA FC 26, Steam, Epic, local co-op)",
+          "Dual-motor PWM mobile haptic feedback engine with 4 strength levels",
+          "Dual-mode PS4 Bluetooth auto-repair and fast-blink pairing without Windows Settings",
+          "Gamma-calibrated PS4 RGB lightbar sync across physical and mobile controllers",
+          "Ultra-light ~29 MB RAM and 0% GPU in System Tray while gaming"
+        ]
+      },
+      {
+        "@type": "HowTo",
+        "name": "How to Use Your Phone as a PC Gamepad Without Installing an App",
+        "description": "Turn any Android or iOS smartphone into a zero-lag Xbox 360 or PS4 controller for Windows PC games in 30 seconds using IridisPad.",
+        "totalTime": "PT1M",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Install and launch IridisPad on Windows",
+            "text": "Download IridisPad-Setup-v1.5.0-win-x64.exe (or the portable ZIP) from GitHub Releases and launch IridisPad on your Windows 10/11 PC (with ViGEmBus installed)."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Scan the QR code with your phone camera",
+            "text": "Point your Android or iPhone camera at the QR code shown in IridisPad on the same Wi-Fi network. Your phone opens a fullscreen landscape Xbox 360 or PS4 touch gamepad instantly—no APK or Play Store download required."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Close to System Tray and play",
+            "text": "IridisPad automatically assigns your phone to the next open player slot (for example Player 3 after two PS4 controllers) and upgrades to WebRTC UDP. Close the window to unload the UI into the tray (~29 MB RAM, 0% GPU) and launch your game."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I use my phone as a PC gamepad without installing an app on my phone?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Run IridisPad on your Windows PC and scan its QR code with your phone camera on the same Wi-Fi network. It opens a fullscreen landscape Progressive Web App (PWA) gamepad directly in Chrome or Safari and emulates a real Xbox 360 or DualShock 4 controller on Windows via ViGEmBus—no APK or app store download required."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is IridisPad a free, ad-free alternative to Monect PC Remote and DroidJoy?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. IridisPad is 100% free, MIT open-source, contains zero ads or paywalls, requires no mobile app installation, automatically detects existing physical PS4/Xbox controllers so you never manually add extra virtual slots, and streams inputs and rumble over unordered WebRTC UDP or ~1ms wired USB."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does IridisPad work with EA Sports FC 26, Steam, and Epic Games alongside PS4 controllers?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. IridisPad supports pre-plugging persistent virtual Xbox 360 or DualShock 4 slots before launching EA Sports FC 26 (with Steam Input OFF), while physical PS4 controllers run natively via shared non-exclusive HID—no HidHide and no EA AntiCheat conflict."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does 1ms Wired USB Phone Mode work without a mobile app?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Click the 1-Click Download Official ADB button inside IridisPad to fetch Google's official adb.exe automatically and enable adb reverse tcp:7777 tcp:7777. Opening http://localhost:7777/pad.html on your USB-connected Android phone delivers sub-millisecond wired gamepad input with zero Wi-Fi jitter."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does IridisPad fix PS4 controllers not reconnecting on Windows 11 Bluetooth?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. IridisPad includes a dual-mode Bluetooth engine that automatically heals slow-blinking PS-button reconnects and auto-pairs fast-blinking (SHARE + PS) controllers while purging Windows ghost 'Wireless Controller' records without opening Bluetooth Settings."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How much RAM and CPU does IridisPad use while gaming?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "When minimized or closed to the Windows System Tray, IridisPad completely unloads WebView2 Chromium processes and switches .NET GC to SustainedLowLatency mode, using only ~29 MB of private RAM and 0% GPU while EA FC 26 or other games run."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #060a14;
+      --card: #0e1629;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --iris: linear-gradient(90deg, #0044ff, #00e5ff, #00e600, #ff2442, #ff00cc);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 15% 0%, rgba(0, 68, 255, 0.18), transparent 40%),
+                  radial-gradient(circle at 85% 5%, rgba(255, 0, 204, 0.14), transparent 38%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .top-bar { height: 4px; background: var(--iris); position: sticky; top: 0; z-index: 20; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 72px; }
+    nav {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      padding: 12px 0 28px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; font-weight: 800; font-size: 1.25rem; }
+    .brand img { width: 40px; height: 40px; border-radius: 10px; }
+    .nav-links { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.92rem; font-weight: 600; }
+    .nav-links a:hover { color: #fff; }
+    .hero {
+      display: grid; grid-template-columns: 1.2fr 1fr; gap: 36px; align-items: center;
+      padding: 28px 0 42px;
+    }
+    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+      background: rgba(0, 230, 0, 0.1); border: 1px solid rgba(0, 230, 0, 0.4);
+      color: #86efac; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; margin-bottom: 16px;
+    }
+    h1 { font-size: clamp(2.1rem, 4.4vw, 3.25rem); line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 16px; }
+    .grad { background: linear-gradient(90deg, #60a5fa, #34d399, #f472b6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero p.lead { color: #cbd5e1; font-size: 1.08rem; margin-bottom: 24px; max-width: 58ch; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 12px;
+      font-weight: 700; text-decoration: none; font-size: 0.95rem; transition: transform .12s ease, opacity .12s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, #0055ff, #9333ea); color: #fff; box-shadow: 0 8px 28px rgba(0, 85, 255, 0.35); }
+    .btn-secondary { background: rgba(255, 255, 255, 0.06); color: #e2e8f0; border: 1px solid var(--border); }
+    .meta-stats { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.84rem; color: var(--muted); }
+    .meta-stats strong { color: #e2e8f0; }
+    .hero-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .hero-card img { width: 100%; border-radius: 14px; display: block; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 18px 0 54px; }
+    @media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    }
+    .step-num {
+      display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px;
+      background: rgba(56, 189, 248, 0.14); color: #38bdf8; font-weight: 800; margin-bottom: 10px;
+    }
+    h2 { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px; }
+    h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; color: #f8fafc; }
+    .section { margin-bottom: 54px; }
+    .section-sub { color: var(--muted); margin-bottom: 20px; max-width: 68ch; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+    .table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--border); background: var(--card); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: rgba(255, 255, 255, 0.03); color: #cbd5e1; font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    .yes { color: #4ade80; font-weight: 700; }
+    .no { color: #fb7185; }
+    .faq-item { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 12px; }
+    .faq-item p { color: #cbd5e1; font-size: 0.94rem; margin-top: 6px; }
+    .feedback-box {
+      background: linear-gradient(135deg, rgba(0, 68, 255, 0.14), rgba(255, 0, 204, 0.12));
+      border: 1px solid rgba(96, 165, 250, 0.35); border-radius: 18px; padding: 28px;
+      display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+    }
+    footer { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    footer a { color: #93c5fd; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="top-bar"></div>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="./">
+        <img src="assets/iridispad-icon.png" alt="IridisPad Logo" />
+        <span>IridisPad</span>
+      </a>
+      <div class="nav-links">
+        <a href="#how-it-works">How QR Mode Works</a>
+        <a href="#compare">vs PC Remote</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/josephvibhu/iridispad/discussions">Feedback</a>
+        <a href="https://github.com/josephvibhu/iridispad">GitHub</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div>
+        <div class="eyebrow">● SCAN QR → PLAY • ZERO PHONE APP INSTALL</div>
+        <h1>Turn Any Phone Into a <span class="grad">Zero-Lag PC Gamepad</span> via QR Code</h1>
+        <p class="lead">
+          No APK. No Play Store download. No ads. Point your Android or iPhone camera at IridisPad on Windows to launch a fullscreen Xbox 360 or PS4 controller over <strong>WebRTC UDP</strong> or <strong>1ms wired USB</strong>—while physical PS4 Bluetooth controllers auto-pair and sync rainbow lightbars seamlessly.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/josephvibhu/iridispad/releases/download/v1.5.0/IridisPad-Setup-v1.5.0-win-x64.exe">
+            Download Windows Installer (v1.5.0)
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/josephvibhu/iridispad/releases/download/v1.5.0/IridisPad-Portable-win-x64.zip">
+            Portable ZIP
+          </a>
+        </div>
+        <div class="meta-stats">
+          <span><strong>Free &amp; MIT Open Source</strong></span>
+          <span><strong>~29 MB</strong> Tray RAM (0% GPU)</span>
+          <span id="live-stats">Windows 10 / 11 x64</span>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <img src="assets/iridispad-banner.svg" alt="Scan QR code on IridisPad to connect any phone as a fullscreen zero-lag PC gamepad" />
+      </div>
+    </header>
+
+    <section id="how-it-works" class="section">
+      <h2>Zero-Setup QR Mobile Gamepad in 30 Seconds</h2>
+      <p class="section-sub">Built for couch co-op in EA Sports FC 26, Steam, Epic Games, and local PC multiplayer—even when friends bring phones alongside your existing PS4 controllers.</p>
+      <div class="steps">
+        <div class="card">
+          <div class="step-num">1</div>
+          <h3>Open IridisPad on Windows</h3>
+          <p style="color: var(--muted); font-size: 0.92rem;">Launch <code>IridisPad.exe</code>. It automatically detects any plugged-in or Bluetooth PS4/Xbox controllers and generates a local Wi-Fi QR code with a 6-digit PIN.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">2</div>
+          <h3>Scan QR on Any Phone</h3>
+          <p style="color: var(--muted); font-size: 0.92rem;">Scan with Android or iOS camera. Opens a true fullscreen landscape gamepad (big symmetrical Xbox or PS4 buttons, dual-motor PWM haptics, and glowing player lightbar).</p>
+        </div>
+        <div class="card">
+          <div class="step-num">3</div>
+          <h3>Auto-Slotted &amp; UDP Fast</h3>
+          <p style="color: var(--muted); font-size: 0.92rem;">Already have 2 PS4 pads? Phones automatically join as Player 3 &amp; Player 4 over unordered WebRTC UDP (or click 1-Click Official ADB for ~1ms wired USB).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>More Than Mobile: Built-In PS4 Bluetooth &amp; Couch-Play Engine</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Dual-Mode PS4 Bluetooth Auto-Repair</h3>
+          <p style="color: var(--muted); font-size: 0.92rem;">Automatically heals slow-blinking PS-button reconnects AND auto-pairs fast-blinking (<code>SHARE + PS</code>) controllers while purging Windows ghost <em>"Wireless Controller"</em> records—never open Windows Bluetooth Settings again.</p>
+        </div>
+        <div class="card">
+          <h3>Bidirectional WebRTC UDP &amp; Dual-Motor Haptics</h3>
+          <p style="color: var(--muted); font-size: 0.92rem;">Eliminates Wi-Fi TCP head-of-line stutter for both stick inputs and game rumble return. Includes 64ms PWM dual-motor synthesis, trigger/bumper tactile envelopes, and stick outer-rim ticks.</p>
+        </div>
+        <div class="card">
+          <h3>Calibrated PS4 Lightbars &amp; Sticky Slots</h3>
+          <p style="color: var(--muted); font-size: 0.92rem;">Gamma-calibrated P1 Blue, P2 Pure Red, P3 Green, and P4 Pink synced across physical PS4 pads and phones—with sticky slot memory so wireless controllers never swap P1↔P2 mid-match.</p>
+        </div>
+        <div class="card">
+          <h3>Ultra-Light ~29 MB RAM &amp; Auto Game Mode</h3>
+          <p style="color: var(--muted); font-size: 0.92rem;">Closing to tray completely unloads WebView2 Chromium (0% GPU). Auto-detects EA FC 26 via zero-allocation Win32 snapshots and freezes background BT/HID polling for zero-stutter gameplay.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="compare" class="section">
+      <h2>How IridisPad Compares to PC Remote &amp; DroidJoy</h2>
+      <p class="section-sub">A transparent comparison for gamers looking for an open-source, ad-free mobile controller hub.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>IridisPad (v1.5.0)</th>
+              <th>Monect PC Remote</th>
+              <th>DroidJoy</th>
+              <th>DS4Windows</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Zero Phone App Install (Scan QR → Browser PWA)</strong></td>
+              <td class="yes">Yes (Android &amp; iOS)</td>
+              <td class="no">Requires mobile app</td>
+              <td class="no">Requires Android app</td>
+              <td class="no">No mobile gamepad</td>
+            </tr>
+            <tr>
+              <td><strong>100% Free, Ad-Free &amp; Open Source (MIT)</strong></td>
+              <td class="yes">Yes</td>
+              <td class="no">Ads / VIP paywalls</td>
+              <td class="no">Paid Lite/Pro</td>
+              <td class="yes">Yes</td>
+            </tr>
+            <tr>
+              <td><strong>Auto-Slots Phones After Physical PS4/Xbox Pads</strong></td>
+              <td class="yes">Automatic (P1–P8)</td>
+              <td class="no">Manual layout slots</td>
+              <td class="no">Manual server slots</td>
+              <td class="no">N/A</td>
+            </tr>
+            <tr>
+              <td><strong>WebRTC Unordered UDP + 1-Click ~1ms USB ADB</strong></td>
+              <td class="yes">Both built-in</td>
+              <td>Wi-Fi / USB app</td>
+              <td>Wi-Fi / BT app</td>
+              <td class="no">N/A</td>
+            </tr>
+            <tr>
+              <td><strong>PS4 Bluetooth Zombie Auto-Repair + Fast-Blink Pair</strong></td>
+              <td class="yes">Built-in</td>
+              <td class="no">No</td>
+              <td class="no">No</td>
+              <td class="no">Manual Windows BT</td>
+            </tr>
+            <tr>
+              <td><strong>EA FC 26 / EA AntiCheat Friendly (No HidHide Required)</strong></td>
+              <td class="yes">Shared HID + Pre-Plug</td>
+              <td>Virtual X360</td>
+              <td>Virtual X360</td>
+              <td>Often needs HidHide</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item">
+        <h3>How do I use my phone as a PC gamepad without installing an app?</h3>
+        <p>Start IridisPad on Windows and scan the QR code with your phone's camera on the same Wi-Fi. It opens a fullscreen landscape Progressive Web App gamepad in Chrome or Safari and connects straight to Windows via ViGEmBus as an Xbox 360 or DualShock 4 controller.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Does IridisPad work for EA Sports FC 26 with 2 PS4 controllers + 1 or 2 phones?</h3>
+        <p>Yes—that is literally what it was engineered for. Physical PS4 controllers stay untouched in native stock PS4 mode (Steam Input OFF), while IridisPad pre-plugs persistent Xbox 360 or DS4 virtual slots before FC 26 boots so phones connect instantly without dropping slots on reconnect.</p>
+      </div>
+      <div class="faq-item">
+        <h3>How do I get ~1ms wired USB latency on Android without an APK?</h3>
+        <p>Enable USB Debugging on Android, plug in a USB cable, and click <strong>1-Click Download Official ADB</strong> inside IridisPad. It automatically downloads Google's official <code>adb.exe</code> and activates <code>adb reverse tcp:7777 tcp:7777</code> so Chrome connects over USB at ~1ms.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Why does my PS4 controller fail to reconnect on Windows 11 Bluetooth, and how does IridisPad fix it?</h3>
+        <p>Windows frequently leaves stale cached link keys for <em>"Wireless Controller"</em> after a PS4 pad sleeps. IridisPad automatically detects disconnected zombie pairings, clears broken link keys, and pairs fast-blinking (<code>SHARE + PS</code>) controllers automatically with a haptic bump and subtle chime.</p>
+      </div>
+      <div class="faq-item">
+        <h3>What do I need installed on Windows?</h3>
+        <p>Windows 10 or 11 (64-bit). To use mobile virtual controllers, install the open-source <a href="https://github.com/nefarius/ViGEmBus/releases" style="color:#60a5fa;">ViGEmBus driver</a> once. No .NET runtime install is required for the IridisPad Installer or Portable ZIP.</p>
+      </div>
+    </section>
+
+    <section class="feedback-box">
+      <div>
+        <h2>Tried IridisPad? Help Shape v1.6!</h2>
+        <p style="color: #cbd5e1; max-width: 58ch;">
+          Tell us your controller mix (PS4 / 3rd-party / Android / iPhone), your latency numbers, or report any pairing bug—every report directly improves the next release.
+        </p>
+      </div>
+      <div class="cta-row" style="margin: 0;">
+        <a class="btn btn-primary" href="https://github.com/josephvibhu/iridispad/discussions">Share Feedback / Setup</a>
+        <a class="btn btn-secondary" href="https://github.com/josephvibhu/iridispad/issues/new/choose">Report a Bug</a>
+      </div>
+    </section>
+
+    <footer>
+      <span><strong>IridisPad</strong> — Named after Iris, Greek goddess of the rainbow &amp; swift messenger. MIT License.</span>
+      <span>
+        <a href="https://github.com/josephvibhu/iridispad">GitHub</a> ·
+        <a href="https://github.com/josephvibhu/iridispad/releases">Releases</a> ·
+        <a href="llms.txt">llms.txt</a> ·
+        <a href="sitemap.xml">Sitemap</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    (async () => {
+      try {
+        const [repoRes, relRes] = await Promise.all([
+          fetch('https://api.github.com/repos/josephvibhu/iridispad'),
+          fetch('https://api.github.com/repos/josephvibhu/iridispad/releases')
+        ]);
+        if (!repoRes.ok || !relRes.ok) return;
+        const repo = await repoRes.json();
+        const rels = await relRes.json();
+        const totalDownloads = rels.reduce((sum, r) => sum + (r.assets || []).reduce((a, x) => a + (x.download_count || 0), 0), 0);
+        const el = document.getElementById('live-stats');
+        if (el) {
+          el.innerHTML = `<strong>${repo.stargazers_count ?? 0}</strong> Stars • <strong>${totalDownloads}</strong> Downloads • Windows 10/11 x64`;
+        }
+      } catch {}
+    })();
+  </script>
+</body>
+</html>
