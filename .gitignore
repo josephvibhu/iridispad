@@ -1,0 +1,16 @@
+# Build outputs
+bin/
+obj/
+dist/
+.dotnet-home/
+src/PadSync.Hub/wwwroot/
+src/PadSync.Web/node_modules/
+src/PadSync.Web/dist/
+*.user
+*.suo
+.vs/
+*.log
+
+# Keep any local personal/non-project files out of git
+Quotation_*
+*.pdf

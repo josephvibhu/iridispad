@@ -1,0 +1,35 @@
+name: CI Build Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: src/PadSync.Web/package-lock.json
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Typecheck & Build Frontend
+        working-directory: src/PadSync.Web
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build .NET 8 Windows Desktop Hub
+        run: dotnet build src/PadSync.Hub/PadSync.Hub.csproj -c Release

@@ -1,0 +1,570 @@
+:root {
+  --pad-color: #00d8ff;
+  --pad-glow: rgba(0, 216, 255, 0.42);
+  --pad-border: rgba(0, 216, 255, 0.45);
+  --pad-bg: #070b14;
+  --key-top: #151f33;
+  --key-bot: #0c1221;
+  --scale: 1;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--pad-bg);
+  color: #f1f5f9;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  touch-action: none;
+}
+
+/* Connect / PIN Screen */
+.connect-screen {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: radial-gradient(circle at 50% 0%, var(--pad-glow), transparent 55%), var(--pad-bg);
+  touch-action: pan-y;
+}
+
+.connect-card {
+  width: 100%;
+  max-width: 400px;
+  background: rgba(13, 19, 35, 0.94);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 18px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.connect-card h1 {
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.connect-card label {
+  font-size: 0.76rem;
+  color: #94a3b8;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.connect-input {
+  width: 100%;
+  background: #070b14;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 10px;
+  color: #fff;
+  padding: 9px 12px;
+  font-size: 0.98rem;
+  outline: none;
+}
+
+.connect-input:focus {
+  border-color: var(--pad-color);
+}
+
+.connect-btn {
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0070ff, #2563eb);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.98rem;
+  padding: 12px;
+  cursor: pointer;
+}
+
+.error-pill {
+  background: rgba(255, 36, 66, 0.14);
+  border: 1px solid rgba(255, 36, 66, 0.4);
+  color: #fda4af;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+}
+
+/* 1-Tap Immersive Fullscreen Overlay */
+.fs-launch-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(5, 8, 16, 0.84);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.fs-launch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 28px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--pad-color), #2563eb);
+  color: #fff;
+  font-size: 1.08rem;
+  font-weight: 800;
+  box-shadow: 0 0 36px var(--pad-glow), 0 12px 30px rgba(0, 0, 0, 0.5);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+}
+
+.fs-launch-sub {
+  font-size: 0.84rem;
+  color: #cbd5e1;
+  max-width: 380px;
+  line-height: 1.4;
+}
+
+.fs-skip-btn {
+  background: transparent;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #94a3b8;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  margin-top: 4px;
+}
+
+/* ============================================================
+   SYMMETRICAL BIG-BUTTON PRO GAMEPAD SHELL
+   ============================================================ */
+.pad-root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 50% 0%, var(--pad-glow), transparent 46%),
+              linear-gradient(180deg, #0a1020 0%, #050811 100%);
+  padding-top: max(6px, env(safe-area-inset-top));
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  padding-left: max(14px, env(safe-area-inset-left));
+  padding-right: max(14px, env(safe-area-inset-right));
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+/* Top Glowing PS4 Lightbar + Compact Status Strip */
+.ps4-lightbar-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(10px, 3dvh, 15px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.ps4-lightbar {
+  width: 48%;
+  max-width: 440px;
+  height: clamp(6px, 1.8dvh, 9px);
+  border-radius: 0 0 12px 12px;
+  background: var(--pad-color);
+  box-shadow: 0 0 22px 4px var(--pad-color), 0 0 50px 8px var(--pad-glow);
+  transition: background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.ps4-lightbar.flash {
+  filter: brightness(1.7);
+}
+
+/* Shared Sleek Dark Rounded-Rectangle Key Style (matching reference aesthetic) */
+.pad-key {
+  background: linear-gradient(180deg, var(--key-top) 0%, var(--key-bot) 100%);
+  border: 1.5px solid var(--pad-border);
+  color: #e2e8f0;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 16px rgba(0, 0, 0, 0.45);
+  transition: transform 0.04s ease, background 0.04s ease, box-shadow 0.04s ease;
+}
+
+.pad-key.pressed {
+  transform: scale(0.95);
+  background: var(--pad-color);
+  border-color: #ffffff;
+  color: #ffffff;
+  box-shadow: 0 0 24px var(--pad-color);
+}
+
+/* ============================================================
+   ROW 1: SYMMETRICAL TOP SHOULDERS (LT | LB | GUIDE | RB | RT)
+   ============================================================ */
+.top-shoulders-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1.25fr 1fr 1.25fr 1.1fr;
+  align-items: start;
+  gap: clamp(8px, 1.3vw, 16px);
+  padding: clamp(4px, 1.4dvh, 10px) 2px 0;
+  flex-shrink: 0;
+}
+
+.key-trigger {
+  height: calc(clamp(68px, 23dvh, 104px) * var(--scale));
+  border-radius: 18px;
+  font-size: clamp(0.95rem, 3.2dvh, 1.22rem);
+  letter-spacing: 0.04em;
+}
+
+.key-bumper {
+  height: calc(clamp(54px, 17.5dvh, 78px) * var(--scale));
+  border-radius: 18px;
+  font-size: clamp(0.9rem, 2.9dvh, 1.15rem);
+  letter-spacing: 0.04em;
+}
+
+.guide-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 1.2dvh, 8px);
+}
+
+.key-guide {
+  width: 100%;
+  height: calc(clamp(36px, 11.5dvh, 48px) * var(--scale));
+  border-radius: 999px;
+  font-size: clamp(0.78rem, 2.4dvh, 0.94rem);
+}
+
+.hud-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: clamp(0.6rem, 1.8dvh, 0.72rem);
+  font-weight: 700;
+  background: rgba(10, 15, 30, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 999px;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+
+.hud-slot-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pad-color);
+  box-shadow: 0 0 8px var(--pad-color);
+}
+
+/* ============================================================
+   LOWER BODY: SYMMETRICAL 3-ZONE PLAY SURFACE
+   Left: Huge L-Stick (optional D-Pad)
+   Center: Symmetrical Back/Start + LS/RS pills + Huge R-Stick
+   Right: Huge Rounded-Rectangle Face Button Diamond
+   ============================================================ */
+.main-play-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: stretch;
+  gap: clamp(6px, 1.1vw, 12px);
+  padding: clamp(2px, 1dvh, 8px) 2px clamp(2px, 1dvh, 6px);
+  min-height: 0;
+}
+
+/* LEFT ZONE */
+.left-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: clamp(6px, 2.5dvh, 18px);
+  gap: 8px;
+}
+
+/* CENTER ZONE: 2x2 Menu/Stick-Click Pills + Right Stick + Utility Bar */
+.center-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: clamp(0px, 0.5dvh, 4px);
+  padding-bottom: clamp(2px, 1dvh, 8px);
+  gap: clamp(4px, 1.2dvh, 10px);
+}
+
+.center-pills-grid {
+  width: 100%;
+  max-width: 310px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(6px, 1.2vw, 12px) clamp(8px, 1.6vw, 16px);
+}
+
+.key-pill {
+  height: calc(clamp(32px, 10.2dvh, 46px) * var(--scale));
+  border-radius: 999px;
+  font-size: clamp(0.74rem, 2.3dvh, 0.9rem);
+}
+
+.center-bottom-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(8px, 1.6vw, 16px);
+  width: 100%;
+}
+
+/* HUGE NEON ANALOG STICKS (matching reference dark circle + bright glowing inner dot) */
+.stick-zone {
+  position: relative;
+  width: calc(clamp(124px, 43dvh, 190px) * var(--scale));
+  height: calc(clamp(124px, 43dvh, 190px) * var(--scale));
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(20, 31, 51, 0.92) 0%, rgba(10, 16, 29, 0.96) 75%);
+  border: 2px solid var(--pad-color);
+  box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.72), 0 0 18px var(--pad-glow);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  touch-action: none;
+}
+
+.stick-zone.right-stick {
+  width: calc(clamp(112px, 38dvh, 172px) * var(--scale));
+  height: calc(clamp(112px, 38dvh, 172px) * var(--scale));
+}
+
+.stick-zone.active {
+  border-color: #ffffff;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.7), 0 0 30px var(--pad-color);
+}
+
+.stick-knob {
+  width: calc(clamp(46px, 16dvh, 70px) * var(--scale));
+  height: calc(clamp(46px, 16dvh, 70px) * var(--scale));
+  border-radius: 50%;
+  background: var(--pad-color);
+  box-shadow: 0 0 24px var(--pad-color), inset 0 2px 6px rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+}
+
+.stick-zone.right-stick .stick-knob {
+  width: calc(clamp(42px, 14.5dvh, 62px) * var(--scale));
+  height: calc(clamp(42px, 14.5dvh, 62px) * var(--scale));
+}
+
+/* RIGHT ZONE: HUGE SYMMETRICAL ROUNDED-RECTANGLE FACE BUTTON DIAMOND */
+.right-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: clamp(4px, 1.5dvh, 12px);
+}
+
+.face-diamond {
+  position: relative;
+  width: calc(clamp(216px, 31vw, 324px) * var(--scale));
+  height: calc(clamp(180px, 60dvh, 270px) * var(--scale));
+  flex-shrink: 0;
+  touch-action: none;
+}
+
+.face-rect-btn {
+  position: absolute;
+  width: calc(clamp(74px, 11.4vw, 112px) * var(--scale));
+  height: calc(clamp(54px, 18.5dvh, 84px) * var(--scale));
+  border-radius: 17px;
+  font-size: clamp(1.1rem, 3.8dvh, 1.55rem);
+  font-weight: 800;
+}
+
+.face-rect-btn.north {
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.face-rect-btn.south {
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.face-rect-btn.west {
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.face-rect-btn.east {
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.face-rect-btn.north.pressed { transform: translateX(-50%) scale(0.94); }
+.face-rect-btn.south.pressed { transform: translateX(-50%) scale(0.94); }
+.face-rect-btn.west.pressed  { transform: translateY(-50%) scale(0.94); }
+.face-rect-btn.east.pressed  { transform: translateY(-50%) scale(0.94); }
+
+/* Optional D-Pad Overlay (toggleable in Setup for FC 26 tactics) */
+.dpad-mini-cluster {
+  position: relative;
+  width: calc(clamp(82px, 24dvh, 108px) * var(--scale));
+  height: calc(clamp(82px, 24dvh, 108px) * var(--scale));
+  flex-shrink: 0;
+}
+
+.dpad-btn {
+  position: absolute;
+  width: calc(clamp(26px, 8dvh, 36px) * var(--scale));
+  height: calc(clamp(26px, 8dvh, 36px) * var(--scale));
+  border-radius: 8px;
+  font-size: 0.72rem;
+}
+
+.dpad-btn.up    { top: 0; left: 50%; transform: translateX(-50%); }
+.dpad-btn.down  { bottom: 0; left: 50%; transform: translateX(-50%); }
+.dpad-btn.left  { left: 0; top: 50%; transform: translateY(-50%); }
+.dpad-btn.right { right: 0; top: 50%; transform: translateY(-50%); }
+
+/* Compact Utility Buttons (Setup / Fullscreen) */
+.util-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mini-btn {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  color: #cbd5e1;
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.mini-btn.highlight {
+  border-color: var(--pad-color);
+  color: #fff;
+  background: rgba(0, 112, 255, 0.25);
+}
+
+/* Settings Modal */
+.settings-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 6, 14, 0.86);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  z-index: 70;
+  padding: 14px;
+  touch-action: pan-y;
+}
+
+.settings-card {
+  width: 100%;
+  max-width: 440px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: #0d1323;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.84rem;
+}
+
+.settings-tip {
+  background: rgba(0, 112, 255, 0.1);
+  border: 1px solid rgba(96, 165, 250, 0.3);
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 0.74rem;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+.seg-group {
+  display: flex;
+  gap: 6px;
+}
+
+.seg-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+
+.seg-btn.active {
+  background: var(--pad-color);
+  border-color: #fff;
+  color: #fff;
+}
+
+.portrait-banner {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid var(--pad-color);
+  color: #e2e8f0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  z-index: 30;
+  pointer-events: none;
+}
+
+@media (orientation: landscape) {
+  .portrait-banner {
+    display: none;
+  }
+}
