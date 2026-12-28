@@ -18,12 +18,12 @@
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
     <AllowedReferenceRelatedFileExtensions>none</AllowedReferenceRelatedFileExtensions>
-    <AssemblyName>PadSync</AssemblyName>
+    <AssemblyName>IridisPad</AssemblyName>
     <RootNamespace>PadSync.Hub</RootNamespace>
-    <ApplicationIcon>padsync.ico</ApplicationIcon>
-    <Version>1.4.0</Version>
-    <Product>PadSync Hub</Product>
-    <Description>Unified PS4 Bluetooth Auto-Repair, Lightbar Sync, and Low-Latency Mobile Gamepad Desktop App</Description>
+    <ApplicationIcon>iridispad.ico</ApplicationIcon>
+    <Version>1.5.0</Version>
+    <Product>IridisPad</Product>
+    <Description>IridisPad — Ultra-light PS4 Bluetooth Auto-Repair, Calibrated Lightbar Sync, and Low-Latency WebRTC UDP Mobile Gamepad Hub</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -39,7 +39,7 @@
     <Content Update="wwwroot\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <None Include="padsync.ico">
+    <None Include="iridispad.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>

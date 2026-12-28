@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340">
+  <defs>
+    <linearGradient id="heroBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060A13" />
+      <stop offset="50%" stop-color="#0D162B" />
+      <stop offset="100%" stop-color="#070B16" />
+    </linearGradient>
+
+    <linearGradient id="irisBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0044FF" />
+      <stop offset="26%" stop-color="#00E5FF" />
+      <stop offset="52%" stop-color="#00E600" />
+      <stop offset="78%" stop-color="#FF2442" />
+      <stop offset="100%" stop-color="#FF00CC" />
+    </linearGradient>
+
+    <linearGradient id="wingL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#0044FF" />
+    </linearGradient>
+
+    <linearGradient id="wingR" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FF00CC" />
+      <stop offset="100%" stop-color="#00E600" />
+    </linearGradient>
+
+    <radialGradient id="ambientLeft" cx="20%" cy="50%" r="40%">
+      <stop offset="0%" stop-color="#0044FF" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#0044FF" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="ambientRight" cx="85%" cy="35%" r="38%">
+      <stop offset="0%" stop-color="#FF00CC" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#FF00CC" stop-opacity="0" />
+    </radialGradient>
+
+    <filter id="heroGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="7" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="340" rx="24" fill="url(#heroBg)" />
+  <rect width="1280" height="340" rx="24" fill="url(#ambientLeft)" />
+  <rect width="1280" height="340" rx="24" fill="url(#ambientRight)" />
+  <rect x="0" y="0" width="1280" height="5" fill="url(#irisBar)" />
+  <rect x="1.5" y="1.5" width="1277" height="337" rx="23" fill="none" stroke="#94A3B8" stroke-opacity="0.16" stroke-width="2" />
+
+  <g stroke="#94A3B8" stroke-opacity="0.055" stroke-width="1">
+    <line x1="0" y1="85" x2="1280" y2="85" />
+    <line x1="0" y1="170" x2="1280" y2="170" />
+    <line x1="0" y1="255" x2="1280" y2="255" />
+    <line x1="360" y1="0" x2="360" y2="340" />
+    <line x1="720" y1="0" x2="720" y2="340" />
+    <line x1="1080" y1="0" x2="1080" y2="340" />
+  </g>
+
+  <!-- Polished Winged Iris Emblem -->
+  <g transform="translate(76, 42) scale(0.5)">
+    <rect x="0" y="0" width="512" height="512" rx="112" fill="#091022" stroke="url(#irisBar)" stroke-opacity="0.48" stroke-width="6" />
+    <path d="M 118 164 A 148 148 0 0 1 394 164" fill="none" stroke="url(#irisBar)" stroke-width="18" stroke-linecap="round" filter="url(#heroGlow)" />
+    <polygon points="138,228 42,150 90,212 134,244" fill="url(#wingL)" />
+    <polygon points="132,252 52,206 94,248 132,272" fill="url(#wingL)" opacity="0.88" />
+    <polygon points="134,276 72,252 104,282 138,298" fill="url(#wingL)" opacity="0.7" />
+    <polygon points="374,228 470,150 422,212 378,244" fill="url(#wingR)" />
+    <polygon points="380,252 460,206 418,248 380,272" fill="url(#wingR)" opacity="0.88" />
+    <polygon points="378,276 440,252 408,282 374,298" fill="url(#wingR)" opacity="0.7" />
+    <path d="M 160 210 C 208 200, 304 200, 352 210 C 390 220, 412 264, 416 320 C 422 368, 396 398, 366 398 C 338 398, 322 368, 304 346 C 294 334, 218 334, 208 346 C 190 368, 174 398, 146 398 C 116 398, 90 368, 96 320 C 100 264, 122 220, 160 210 Z"
+          fill="#16223A" stroke="#E2E8F0" stroke-opacity="0.3" stroke-width="5" />
+    <rect x="202" y="216" width="108" height="18" rx="9" fill="url(#irisBar)" filter="url(#heroGlow)" />
+    <rect x="218" y="221" width="76" height="5" rx="2.5" fill="#FFFFFF" opacity="0.8" />
+    <rect x="154" y="260" width="18" height="52" rx="5" fill="#E2E8F0" />
+    <rect x="137" y="277" width="52" height="18" rx="5" fill="#E2E8F0" />
+    <circle cx="347" cy="265" r="11" fill="#00E600" />
+    <circle cx="371" cy="286" r="11" fill="#FF2442" />
+    <circle cx="347" cy="307" r="11" fill="#0066FF" />
+    <circle cx="323" cy="286" r="11" fill="#FF00CC" />
+    <circle cx="217" cy="311" r="15" fill="#070B14" stroke="#38BDF8" stroke-width="4.5" />
+    <circle cx="295" cy="311" r="15" fill="#070B14" stroke="#FF00CC" stroke-width="4.5" />
+  </g>
+
+  <!-- Right Wordmark & Tagline -->
+  <g transform="translate(384, 74)">
+    <text x="0" y="64" fill="#F8FAFC" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-size="76" font-weight="800" letter-spacing="-1.5">IridisPad</text>
+    <rect x="2" y="82" width="324" height="6" rx="3" fill="url(#irisBar)" filter="url(#heroGlow)" />
+
+    <text x="2" y="128" fill="#CBD5E1" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-size="23" font-weight="500">
+      Ultra-Light PS4 Bluetooth Auto-Repair, Lightbar Sync &amp; UDP Mobile Gamepad
+    </text>
+
+    <g transform="translate(0, 158)" font-family="'Segoe UI', Inter, system-ui, sans-serif" font-size="14.5" font-weight="600">
+      <rect x="0" y="0" width="166" height="36" rx="18" fill="#0F172A" stroke="#0044FF" stroke-opacity="0.72" stroke-width="1.5" />
+      <text x="83" y="23" text-anchor="middle" fill="#93C5FD">~29 MB Tray RAM</text>
+
+      <rect x="180" y="0" width="194" height="36" rx="18" fill="#0F172A" stroke="#FF2442" stroke-opacity="0.68" stroke-width="1.5" />
+      <text x="277" y="23" text-anchor="middle" fill="#FCA5A5">Dual-Mode PS4 BT Fix</text>
+
+      <rect x="388" y="0" width="204" height="36" rx="18" fill="#0F172A" stroke="#00E600" stroke-opacity="0.68" stroke-width="1.5" />
+      <text x="490" y="23" text-anchor="middle" fill="#86EFAC">WebRTC UDP + 1ms USB</text>
+
+      <rect x="606" y="0" width="190" height="36" rx="18" fill="#0F172A" stroke="#FF00CC" stroke-opacity="0.68" stroke-width="1.5" />
+      <text x="701" y="23" text-anchor="middle" fill="#F9A8D4">Dual-Motor Haptics</text>
+    </g>
+  </g>
+</svg>

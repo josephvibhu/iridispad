@@ -880,8 +880,8 @@ export default function PadApp() {
       <div className="connect-screen" style={rootStyle}>
         <div className="connect-card">
           <h1>
-            <Gamepad2 size={24} color="#0070ff" />
-            PadSync Mobile Pad
+            <img src="/icon-192.png" alt="IridisPad" style={{ width: 32, height: 32, borderRadius: 8 }} />
+            IridisPad Mobile
           </h1>
           <p style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
             Automatically joins the next open player slot on your PC with WebRTC UDP low-latency transport.

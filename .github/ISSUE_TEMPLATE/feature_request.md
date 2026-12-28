@@ -9,4 +9,4 @@ labels: enhancement
 A clear description of the pain point.
 
 **Suggested solution**
-How you'd expect it to work while keeping PadSync lightweight.
+How you'd expect it to work while keeping IridisPad lightweight.

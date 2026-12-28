@@ -7,7 +7,7 @@ labels: bug
 
 **Setup**
 - Windows version: (e.g. Windows 11 23H2)
-- PadSync version: (e.g. v1.4.0)
+- IridisPad version: (e.g. v1.5.0)
 - Game & launcher: (e.g. EA FC 26 on Steam, Steam Input OFF)
 - Controllers used: (e.g. 2x Bluetooth PS4, 1x USB PS4, 1x Android phone)
 

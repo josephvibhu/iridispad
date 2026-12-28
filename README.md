@@ -1,52 +1,57 @@
-# PadSync Hub
+<p align="center">
+  <img src="docs/assets/iridispad-banner.svg" alt="IridisPad — Ultra-Light PS4 Bluetooth Auto-Repair, Lightbar Sync & UDP Mobile Gamepad" width="100%" />
+</p>
 
-**Ultra-light Windows PC controller hub for EA Sports FC 26, Steam, Epic Games & local couch multiplayer.**
+<p align="center">
+  <a href="https://github.com/josephvibhu/iridispad/releases/latest"><img src="https://img.shields.io/github/v/release/josephvibhu/iridispad?style=flat-square&color=0EA5E9" alt="Latest Release" /></a>
+  <a href="https://github.com/josephvibhu/iridispad/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/josephvibhu/iridispad/ci.yml?style=flat-square&label=Windows%20CI" alt="CI Status" /></a>
+  <img src="https://img.shields.io/badge/Windows-10%2F11%20x64-0078D6?style=flat-square&logo=windows" alt="Windows x64" />
+  <img src="https://img.shields.io/badge/.NET-8.0%20ReadyToRun-512BD4?style=flat-square&logo=dotnet" alt=".NET 8" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-22C55E?style=flat-square" alt="MIT License" /></a>
+</p>
 
-Combines **Zero-Settings Dual-Mode PS4 Bluetooth Auto-Repair**, **Calibrated PS4 Lightbar Sync**, and **Zero-Install Fullscreen Mobile Gamepads** (WebRTC UDP + Dual-Motor PWM Haptics) in a native Windows app that drops to **~29 MB RAM & 0% GPU** while you play.
+> **Named after *Iris*** — Greek goddess of the **rainbow** (calibrated PS4 RGB lightbars) and **swift messenger of Olympus** (1ms USB / WebRTC UDP wireless relay).
 
-![Windows x64](https://img.shields.io/badge/Windows-10%2F11%20x64-0078D6?style=flat-square&logo=windows)
-![.NET 8](https://img.shields.io/badge/.NET-8.0%20ReadyToRun-512BD4?style=flat-square&logo=dotnet)
-![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=flat-square)
-![Version](https://img.shields.io/badge/Release-v1.4.0-0EA5E9?style=flat-square)
+**IridisPad** is an ultra-light Windows PC controller hub built for **EA Sports FC 26**, **Steam**, **Epic Games**, and **local couch multiplayer** — combining **zero-settings PS4 Bluetooth auto-repair**, **calibrated PS4 lightbar sync**, and **zero-install fullscreen mobile gamepads** in a native app that drops to **~29 MB RAM & 0% GPU** while you play.
 
 ---
 
 ## Download (Ready to Run)
 
-Grab the latest build from the **[Releases](../../releases/latest)** page:
+Grab the latest build from the **[Releases](https://github.com/josephvibhu/iridispad/releases/latest)** page:
 
 | Package | Best For | What's Inside |
 |---|---|---|
-| **`PadSync-Setup-v1.4.0-win-x64.exe`** | Most users | Full Windows installer with Desktop/Start Menu shortcuts, optional `--tray` startup, firewall/BT power setup & clean uninstall |
-| **`PadSync-Portable-win-x64.zip`** | USB stick / gaming PCs | Self-contained portable folder (no `.NET` runtime needed) + 1-click `Install-PadSync-To-PC.bat` |
+| **`IridisPad-Setup-v1.5.0-win-x64.exe`** | Most users | Full Windows installer with Desktop/Start Menu shortcuts, optional `--tray` startup, Bluetooth/Firewall setup & clean uninstall |
+| **`IridisPad-Portable-win-x64.zip`** | USB stick / gaming PCs | Self-contained portable folder (no `.NET` runtime needed) + 1-click `Install-IridisPad-To-PC.bat` |
 
 > **Prerequisite:** Install **[ViGEmBus](https://github.com/nefarius/ViGEmBus/releases)** once on your PC if you plan to use mobile phones as virtual Xbox 360 / DualShock 4 controllers. *(If you already use DS4Windows or PC Remote, you likely already have it.)*
 
 ---
 
-## Why PadSync?
+## Why IridisPad?
 
 ### 1. Fixes PS4 & 3rd-Party Controller Bluetooth Forever
 - **Slow-blink reconnect (`PS` button)** & **Fast-blink pairing (`SHARE + PS`)** both work **automatically** — no more opening Windows Bluetooth Settings to forget broken `"Wireless Controller"` zombie records.
 - **Sticky Player Slots** prevent wireless P1↔P2 swaps mid-match.
-- **Anti-Lag Bluetooth Polling**: Automatically runs at `4ms (250Hz)` for 1–2 wireless PS4s and throttles to `8ms (125Hz)` when 3–4 PS4s share one Bluetooth radio to eliminate wireless stutter.
+- **Anti-Lag Bluetooth Polling**: Runs at `4ms (250Hz)` for 1–2 wireless PS4s and automatically throttles to `8ms (125Hz)` when 3–4 PS4s share one Bluetooth radio to eliminate wireless stutter.
 - **Native Stock PS4 Passthrough**: Uses shared non-exclusive HID (no HidHide, no EA AntiCheat conflict). Works cleanly with **EA FC 26 on Steam (Steam Input OFF)**.
 
 ### 2. Zero-Install Fullscreen Mobile Gamepad (Android & iOS)
 - **Scan QR → Play**: Opens as a true fullscreen landscape PWA (symmetrical big-button Xbox or PlayStation layout) with **zero APK sideloading**.
-- **Auto-Slot Detection & FC 26 Pre-Plug**: Automatically reserves persistent virtual slots before FC 26 launches and spawns phones into the next open slot (`P1` Blue → `P2` Red → `P3` Green → `P4` Pink).
+- **Auto-Slot Detection & FC 26 Pre-Plug**: Reserves persistent virtual slots before FC 26 launches and spawns phones straight into the next open slot (`P1` Blue → `P2` Red → `P3` Green → `P4` Pink).
 - **Bidirectional WebRTC Unordered UDP**: Eliminates TCP head-of-line Wi-Fi stutter for both inputs *and* game rumble return.
 - **Dual-Motor PWM & Tactile Haptics**: Distinct trigger/bumper/face feel, analog outer-rim boundary ticks, continuous 64ms dual-motor PWM game rumble synthesis, and 4 strength levels (`Light` / `Medium` / `Strong` / `Max`).
 - **1-Click `~1ms` Wired USB Phone Mode**: Click **Download Official ADB** inside the dashboard to fetch Google's official `adb.exe` automatically and tunnel over USB (`adb reverse tcp:7777 tcp:7777`).
 
-### 3. Calibrated PS4 Lightbars, Telemetry & Useful-Only Alerts
+### 3. Calibrated PS4 Lightbars, Live Telemetry & Useful-Only Alerts
 - Gamma-calibrated Sony RGB lightbars (`P1` Blue, `P2` Pure Red, `P3` Green, `P4` Pink) with automatic assignment + per-slot manual override, synced live to mobile pads.
 - **Live Latency / Jitter Sparkline & Bluetooth Health Monitor** in both the Dashboard and the built-in **4-Player Football Test Arena** (`/arena.html`).
 - **Audio Chimes & Useful-Only Windows Notifications** (Focus Assist friendly): Notifies *only* when a PS4 auto-pairs, battery drops `≤ 15%`, a mobile pad joins/drops mid-game, or Bluetooth congestion auto-throttling activates.
 
 ---
 
-## Ultra-Light Performance (v1.4.0 Benchmarks)
+## Ultra-Light Performance Benchmarks
 
 | Mode | Private RAM | Active Threads | GPU Usage |
 |---|---|---|---|
@@ -61,14 +66,14 @@ Grab the latest build from the **[Releases](../../releases/latest)** page:
 
 ## Quick Start (End Users)
 
-1. Download **`PadSync-Setup-v1.4.0-win-x64.exe`** (or unzip **`PadSync-Portable-win-x64.zip`**) from **[Releases](../../releases/latest)**.
-2. Run **`PadSync.exe`** *(or double-click `Install-PadSync-To-PC.bat` inside the portable ZIP to install shortcuts & apply Windows Bluetooth power/firewall rules)*.
+1. Download **`IridisPad-Setup-v1.5.0-win-x64.exe`** (or unzip **`IridisPad-Portable-win-x64.zip`**) from **[Releases](https://github.com/josephvibhu/iridispad/releases/latest)**.
+2. Run **`IridisPad.exe`** *(or double-click `Install-IridisPad-To-PC.bat` inside the portable ZIP to install shortcuts & apply Windows Bluetooth power/firewall rules)*.
 3. Hold **`SHARE + PS`** on any PS4 controller to auto-pair, or scan the QR code on your phone (same Wi-Fi).
-4. Close the window (`X`) before launching EA FC 26 — PadSync unloads the UI into the System Tray (`~29 MB RAM / 0% GPU`) while keeping every controller live!
+4. Close the window (`X`) before launching EA FC 26 — IridisPad unloads the UI into the System Tray (`~29 MB RAM / 0% GPU`) while keeping every controller live!
 
 ### Optional CLI Flags
-- `PadSync.exe --tray` — Starts silently in the System Tray with 0 Chromium processes until opened.
-- `PadSync.exe --headless` — Runs the HTTP/WebSocket/WebRTC hub without any desktop window.
+- `IridisPad.exe --tray` — Starts silently in the System Tray with 0 Chromium processes until opened.
+- `IridisPad.exe --headless` — Runs the HTTP/WebSocket/WebRTC hub without any desktop window.
 
 ---
 
@@ -86,16 +91,16 @@ npm run build
 cd ../..
 dotnet run --project src/PadSync.Hub/PadSync.Hub.csproj -c Release
 
-# 3. Build self-contained portable folder + ZIP (+ PadSync-Setup.exe if Inno Setup 6 is installed)
+# 3. Build self-contained portable folder + ZIP (+ IridisPad-Setup.exe if Inno Setup 6 is installed)
 .\Build-Portable.bat
 ```
 
 ### Creating a New GitHub Release
-Tagging and pushing any `v*` tag triggers [`.github/workflows/release.yml`](.github/workflows/release.yml), which automatically builds and attaches both `PadSync-Portable-win-x64.zip` and `PadSync-Setup-vX.Y.Z-win-x64.exe` to the GitHub Release:
+Tagging and pushing any `v*` tag triggers [`.github/workflows/release.yml`](.github/workflows/release.yml), which automatically builds and attaches both `IridisPad-Portable-win-x64.zip` and `IridisPad-Setup-vX.Y.Z-win-x64.exe` to the GitHub Release:
 
 ```bash
-git tag v1.4.0
-git push origin v1.4.0
+git tag v1.5.0
+git push origin v1.5.0
 ```
 
 ---

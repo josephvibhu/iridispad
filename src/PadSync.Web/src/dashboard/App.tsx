@@ -108,7 +108,7 @@ export default function App() {
       const res = await postJson('/api/bluetooth/repair-pair');
       setBtMessage(res.summary || 'Bluetooth repair finished.');
     } catch {
-      setBtMessage('Failed to reach PadSync Hub Bluetooth service.');
+      setBtMessage('Failed to reach IridisPad Bluetooth service.');
     } finally {
       setBtBusy(false);
     }
@@ -131,10 +131,10 @@ export default function App() {
     return (
       <div className="app-shell">
         <div className="panel" style={{ textAlign: 'center', padding: 48 }}>
-          <Gamepad2 size={42} color="#0070ff" style={{ marginBottom: 12 }} />
-          <h2>Connecting to PadSync Hub...</h2>
+          <img src="/icon-192.png" alt="IridisPad" style={{ width: 64, height: 64, borderRadius: 16, marginBottom: 14 }} />
+          <h2>Connecting to IridisPad...</h2>
           <p className="panel-subtitle" style={{ marginTop: 6 }}>
-            Make sure PadSync.Hub is running on this Windows PC.
+            Make sure IridisPad is running on this Windows PC.
           </p>
         </div>
       </div>
@@ -152,11 +152,11 @@ export default function App() {
       <header className="topbar">
         <div className="brand">
           <div className="brand-icon">
-            <Gamepad2 size={24} color="#fff" />
+            <img src="/icon-192.png" alt="IridisPad" style={{ width: 42, height: 42, borderRadius: 12, display: 'block' }} />
           </div>
           <div>
-            <h1>PadSync Hub</h1>
-            <p>Unified PS4 Bluetooth Auto-Repair, Lightbar Sync & Mobile Gamepad Engine</p>
+            <h1 className="iris-wordmark">IridisPad</h1>
+            <p>PS4 Bluetooth Auto-Repair • Calibrated Lightbar Sync • WebRTC UDP Mobile Gamepad</p>
           </div>
         </div>
 
@@ -512,7 +512,7 @@ export default function App() {
               {system.qrVersion ? (
                 <img
                   src={`/api/qr.svg?v=${system.qrVersion}`}
-                  alt="Scan to open PadSync Mobile Gamepad"
+                  alt="Scan to open IridisPad Mobile Gamepad"
                 />
               ) : (
                 <span>Generating QR...</span>

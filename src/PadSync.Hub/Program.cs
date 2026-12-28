@@ -16,15 +16,15 @@ internal static class Program
         bool headless = args.Any(a => a.Equals("--headless", StringComparison.OrdinalIgnoreCase));
         bool startInTray = args.Any(a => a.Equals("--tray", StringComparison.OrdinalIgnoreCase));
 
-        // Single-instance guard so double-clicking PadSync.exe never conflicts on port 7777
-        using var singleInstanceMutex = new Mutex(true, "PadSyncHub_SingleInstance_Mutex", out bool createdNew);
+        // Single-instance guard so double-clicking IridisPad.exe never conflicts on port 7777
+        using var singleInstanceMutex = new Mutex(true, "IridisPad_SingleInstance_Mutex", out bool createdNew);
         if (!createdNew)
         {
             if (!headless)
             {
                 MessageBox.Show(
-                    "PadSync Hub is already running!\nCheck your Windows System Tray (bottom-right near the clock) or open http://localhost:7777.",
-                    "PadSync Hub",
+                    "IridisPad is already running!\nCheck your Windows System Tray (bottom-right near the clock) or open http://localhost:7777.",
+                    "IridisPad",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
             }
@@ -49,7 +49,9 @@ internal static class Program
         });
 
         int port = 7777;
-        if (int.TryParse(Environment.GetEnvironmentVariable("PADSYNC_PORT"), out int envPort) && envPort is >= 1024 and <= 65535)
+        string? portEnv = Environment.GetEnvironmentVariable("IRIDISPAD_PORT")
+                          ?? Environment.GetEnvironmentVariable("PADSYNC_PORT");
+        if (int.TryParse(portEnv, out int envPort) && envPort is >= 1024 and <= 65535)
             port = envPort;
 
         builder.WebHost.ConfigureKestrel(kestrel =>

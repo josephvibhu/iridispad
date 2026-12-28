@@ -1,4 +1,4 @@
-name: Build & Publish PadSync Release
+name: Build & Publish IridisPad Release
 
 on:
   push:
@@ -36,32 +36,32 @@ jobs:
 
       - name: Publish ReadyToRun Self-Contained Windows x64 Portable
         run: |
-          dotnet publish src/PadSync.Hub/PadSync.Hub.csproj -c Release -r win-x64 --self-contained true -o dist/PadSync-Portable
-          Copy-Item Fix-Bluetooth-Power.ps1 dist/PadSync-Portable/Fix-Bluetooth-Power.ps1 -Force
-          Copy-Item installer/Install-PadSync.ps1 dist/PadSync-Portable/Install-PadSync.ps1 -Force
-          Copy-Item installer/Install-PadSync-To-PC.bat dist/PadSync-Portable/Install-PadSync-To-PC.bat -Force
+          dotnet publish src/PadSync.Hub/PadSync.Hub.csproj -c Release -r win-x64 --self-contained true -o dist/IridisPad-Portable
+          Copy-Item Fix-Bluetooth-Power.ps1 dist/IridisPad-Portable/Fix-Bluetooth-Power.ps1 -Force
+          Copy-Item installer/Install-IridisPad.ps1 dist/IridisPad-Portable/Install-IridisPad.ps1 -Force
+          Copy-Item installer/Install-IridisPad-To-PC.bat dist/IridisPad-Portable/Install-IridisPad-To-PC.bat -Force
 
       - name: Create Portable ZIP
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           [System.IO.Compression.ZipFile]::CreateFromDirectory(
-            (Resolve-Path "dist/PadSync-Portable"),
-            (Join-Path (Resolve-Path "dist") "PadSync-Portable-win-x64.zip"),
+            (Resolve-Path "dist/IridisPad-Portable"),
+            (Join-Path (Resolve-Path "dist") "IridisPad-Portable-win-x64.zip"),
             [System.IO.Compression.CompressionLevel]::Optimal,
             $false
           )
 
-      - name: Build PadSync-Setup.exe with Inno Setup
+      - name: Build IridisPad-Setup.exe with Inno Setup
         run: |
           choco install innosetup -y --no-progress
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\PadSync.iss
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\IridisPad.iss
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/PadSync-Portable-win-x64.zip
-            dist/PadSync-Setup-*.exe
+            dist/IridisPad-Portable-win-x64.zip
+            dist/IridisPad-Setup-*.exe
           generate_release_notes: true

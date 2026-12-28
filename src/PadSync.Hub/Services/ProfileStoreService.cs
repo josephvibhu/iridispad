@@ -37,11 +37,18 @@ public sealed class ProfileStoreService
 
     public ProfileStoreService()
     {
-        string dir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "PadSync");
+        string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        string dir = Path.Combine(localApp, "IridisPad");
         Directory.CreateDirectory(dir);
         _configPath = Path.Combine(dir, "config.json");
+
+        // Seamlessly migrate existing config from earlier PadSync builds if present
+        string legacyConfig = Path.Combine(localApp, "PadSync", "config.json");
+        if (!File.Exists(_configPath) && File.Exists(legacyConfig))
+        {
+            try { File.Copy(legacyConfig, _configPath, overwrite: false); } catch { }
+        }
+
         Config = Load();
     }
 

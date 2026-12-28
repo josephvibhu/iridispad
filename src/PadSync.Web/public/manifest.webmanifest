@@ -1,8 +1,8 @@
 {
   "id": "/pad.html",
-  "name": "PadSync Mobile Gamepad",
-  "short_name": "PadSync Pad",
-  "description": "Ultra-low-latency local Wi-Fi PS4 & Xbox 360 mobile gamepad with live lightbar sync",
+  "name": "IridisPad Mobile Gamepad",
+  "short_name": "IridisPad",
+  "description": "Ultra-low-latency WebRTC UDP PS4 & Xbox 360 mobile gamepad with live lightbar sync & dual-motor haptics",
   "start_url": "/pad.html",
   "scope": "/",
   "display": "fullscreen",

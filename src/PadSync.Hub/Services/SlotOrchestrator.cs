@@ -169,7 +169,7 @@ public sealed class SlotOrchestrator : IHostedService, IDisposable
 
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        _logger.Success("Hub", $"PadSync Hub ready on {_network.LanUrl} (Mobile URL: {_network.PadUrl})");
+        _logger.Success("Hub", $"IridisPad ready on {_network.LanUrl} (Mobile URL: {_network.PadUrl})");
         DeviceList.Local.Changed += OnHidDeviceListChanged;
 
         // Pre-plug reserved virtual slots BEFORE user launches EA FC 26!

@@ -51,7 +51,7 @@ public sealed class DesktopShellForm : Form
         _orchestrator = orchestrator;
         _startInTray = startInTray;
 
-        Text = "PadSync Hub — PS4 & Mobile Controller Engine";
+        Text = "IridisPad — PS4 & Mobile Controller Hub";
         Size = new Size(1340, 860);
         MinimumSize = new Size(920, 620);
         StartPosition = FormStartPosition.CenterScreen;
@@ -63,7 +63,7 @@ public sealed class DesktopShellForm : Form
 
         // System Tray Menu
         var trayMenu = new ContextMenuStrip();
-        trayMenu.Items.Add("Open PadSync Hub", null, (_, _) => RestoreWindow("/"));
+        trayMenu.Items.Add("Open IridisPad", null, (_, _) => RestoreWindow("/"));
         trayMenu.Items.Add("Launch 4P Football Test Arena", null, (_, _) => RestoreWindow("/arena.html"));
         trayMenu.Items.Add(new ToolStripSeparator());
         trayMenu.Items.Add("1-Click Repair & Pair PS4", null, async (_, _) =>
@@ -72,10 +72,10 @@ public sealed class DesktopShellForm : Form
                 purgeStaleFirst: true,
                 liveHidBtCount: _orchestrator.LiveBluetoothDs4Count,
                 forceForgetGhosts: true);
-            ShowWindowsNotification("PadSync PS4 Bluetooth", summary, isWarning: false);
+            ShowWindowsNotification("IridisPad PS4 Bluetooth", summary, isWarning: false);
         });
         trayMenu.Items.Add(new ToolStripSeparator());
-        trayMenu.Items.Add("Quit PadSync Hub", null, (_, _) =>
+        trayMenu.Items.Add("Quit IridisPad", null, (_, _) =>
         {
             _forceExit = true;
             Close();
@@ -83,7 +83,7 @@ public sealed class DesktopShellForm : Form
 
         _trayIcon = new NotifyIcon
         {
-            Text = "PadSync Hub (Ultra-Light)",
+            Text = "IridisPad (Ultra-Light)",
             Icon = appIcon ?? SystemIcons.Application,
             ContextMenuStrip = trayMenu,
             Visible = true
@@ -213,7 +213,7 @@ public sealed class DesktopShellForm : Form
 
             string userDataDir = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "PadSync",
+                "IridisPad",
                 "WebView2");
             Directory.CreateDirectory(userDataDir);
 
@@ -256,8 +256,8 @@ public sealed class DesktopShellForm : Form
         catch (Exception ex)
         {
             MessageBox.Show(
-                $"WebView2 Runtime could not initialize ({ex.Message}).\n\nPadSync Hub is still running at {_baseUrl} — opening in your browser instead.",
-                "PadSync Hub",
+                $"WebView2 Runtime could not initialize ({ex.Message}).\n\nIridisPad is still running at {_baseUrl} — opening in your browser instead.",
+                "IridisPad",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Warning);
             try { Process.Start(new ProcessStartInfo(_baseUrl) { UseShellExecute = true }); } catch { }
@@ -343,7 +343,7 @@ public sealed class DesktopShellForm : Form
             {
                 _shownTrayBalloon = true;
                 ShowWindowsNotification(
-                    "PadSync Hub in Tray (Ultra-Light)",
+                    "IridisPad in Tray (Ultra-Light)",
                     "UI unloaded for 0% GPU & minimal RAM. Controllers stay active! Double-click tray icon to reopen.",
                     isWarning: false);
             }
@@ -393,7 +393,7 @@ public sealed class DesktopShellForm : Form
     {
         try
         {
-            string icoPath = Path.Combine(AppContext.BaseDirectory, "padsync.ico");
+            string icoPath = Path.Combine(AppContext.BaseDirectory, "iridispad.ico");
             if (File.Exists(icoPath)) return new Icon(icoPath);
             return Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         }

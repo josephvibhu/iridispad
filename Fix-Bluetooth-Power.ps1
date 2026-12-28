@@ -2,10 +2,10 @@
 <#
 .SYNOPSIS
     Deep Windows Bluetooth, USB Selective Suspend, HID Idle & Firewall Low-Latency Optimizer
-    for PS4 controllers and PadSync Hub (TCP 7777 + WebRTC UDP LAN).
+    for PS4 controllers and IridisPad (TCP 7777 + WebRTC UDP LAN).
 #>
 
-Write-Host "=== PadSync: Deep Windows PS4 Bluetooth & USB Low-Latency Fix ===" -ForegroundColor Cyan
+Write-Host "=== IridisPad: Deep Windows PS4 Bluetooth & USB Low-Latency Fix ===" -ForegroundColor Cyan
 
 # 1. Disable USB Selective Suspend & USBXHCI / HidUsb Idle Timeouts in Registry (stops 20ms+ BT/USB micro-stutters!)
 Write-Host "[1/5] Disabling Windows USB Selective Suspend & USBXHCI/HidUsb idle sleep..." -ForegroundColor Yellow
@@ -62,9 +62,9 @@ try {
     Write-Host "  - Power plan USB selective suspend disabled." -ForegroundColor Green
 } catch {}
 
-# 5. Open Windows Firewall for PadSync Hub (TCP 7777 + WebRTC UDP LAN for PadSync.exe)
-Write-Host "[5/5] Adding Windows Firewall rules for PadSync Hub (TCP 7777 + WebRTC UDP, Private LAN)..." -ForegroundColor Yellow
-$tcpRule = "PadSync Hub (LAN Mobile Controllers TCP)"
+# 5. Open Windows Firewall for IridisPad (TCP 7777 + WebRTC UDP LAN for IridisPad.exe)
+Write-Host "[5/5] Adding Windows Firewall rules for IridisPad (TCP 7777 + WebRTC UDP, Private LAN)..." -ForegroundColor Yellow
+$tcpRule = "IridisPad (LAN Mobile Controllers TCP)"
 Remove-NetFirewallRule -DisplayName $tcpRule -ErrorAction SilentlyContinue
 New-NetFirewallRule `
     -DisplayName $tcpRule `
@@ -74,9 +74,9 @@ New-NetFirewallRule `
     -Action Allow `
     -Profile Private | Out-Null
 
-$exePath = Join-Path $PSScriptRoot "PadSync.exe"
+$exePath = Join-Path $PSScriptRoot "IridisPad.exe"
 if (Test-Path $exePath) {
-    $udpRule = "PadSync Hub (LAN WebRTC UDP)"
+    $udpRule = "IridisPad (LAN WebRTC UDP)"
     Remove-NetFirewallRule -DisplayName $udpRule -ErrorAction SilentlyContinue
     New-NetFirewallRule `
         -DisplayName $udpRule `

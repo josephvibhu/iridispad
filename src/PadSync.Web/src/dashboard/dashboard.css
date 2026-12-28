@@ -39,12 +39,14 @@ body {
 
 /* Header */
 .topbar {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 20px;
-  background: rgba(13, 19, 35, 0.85);
+  padding: 15px 20px;
+  background: rgba(13, 19, 35, 0.88);
   backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -52,26 +54,43 @@ body {
   flex-wrap: wrap;
 }
 
+.topbar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #0044ff, #00e5ff, #00e600, #ff2442, #ff00cc);
+  opacity: 0.9;
+}
+
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 13px;
 }
 
 .brand-icon {
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #0070ff, #7c3aed);
   display: grid;
   place-items: center;
-  box-shadow: 0 0 24px rgba(0, 112, 255, 0.4);
+  box-shadow: 0 0 22px rgba(0, 112, 255, 0.35), 0 0 14px rgba(255, 0, 204, 0.22);
 }
 
 .brand h1 {
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 1.32rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.iris-wordmark {
+  background: linear-gradient(90deg, #ffffff 0%, #dbeafe 55%, #f5d0fe 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .brand p {

@@ -637,9 +637,9 @@ export default function ArenaApp() {
     <div className="arena-shell">
       <header className="arena-header">
         <div className="arena-title">
-          <Trophy size={24} color="#00e065" />
+          <img src="/icon-192.png" alt="IridisPad" style={{ width: 36, height: 36, borderRadius: 10 }} />
           <div>
-            <h1>PadSync 4P Football &amp; Controller Test Arena</h1>
+            <h1>IridisPad 4P Football &amp; Controller Test Arena</h1>
             <p>Tests real Windows PS4 HID + ViGEmBus Mobile Xbox/DS4 controllers simultaneously</p>
           </div>
         </div>

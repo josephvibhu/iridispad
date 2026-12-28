@@ -34,7 +34,7 @@ public sealed class AdbUsbBridgeService
 
     private static string ManagedAdbDir => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "PadSync",
+        "IridisPad",
         "adb");
 
     public bool IsAdbInstalled => FindAdbExecutable() is not null;
@@ -50,14 +50,14 @@ public sealed class AdbUsbBridgeService
         if (!await _dlLock.WaitAsync(0, ct))
             return new AdbUsbStatus(false, 0, false, "ADB download is already in progress...", null, Downloading: true);
 
-        string tempZip = Path.Combine(Path.GetTempPath(), $"padsync-adb-{Guid.NewGuid():N}.zip");
+        string tempZip = Path.Combine(Path.GetTempPath(), $"iridispad-adb-{Guid.NewGuid():N}.zip");
         try
         {
             Directory.CreateDirectory(ManagedAdbDir);
             _logger.Info("USB Phone", "Downloading official Google Android Platform-Tools (adb.exe)...");
 
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(90) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("PadSyncHub/1.3");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("IridisPad/1.5");
 
             using (var resp = await http.GetAsync(OfficialGooglePlatformToolsUrl, HttpCompletionOption.ResponseHeadersRead, ct))
             {
