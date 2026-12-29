@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
+using System.Runtime.InteropServices;
 using System.Threading.Channels;
 using HidSharp;
+using Microsoft.Win32.SafeHandles;
 using PadSync.Hub.Models;
 
 namespace PadSync.Hub.Services;
@@ -9,6 +11,7 @@ public sealed class PhysicalDs4Device
 {
     public required string Id { get; init; }
     public required string DevicePath { get; init; }
+    public string? BluetoothAddress { get; set; }
     public required HidDevice HidRef { get; set; }
     public required string ProductName { get; set; }
     public int VendorId { get; init; }
@@ -22,6 +25,7 @@ public sealed class PhysicalDs4Device
     public bool IsCharging { get; set; }
     public RgbColor LastWrittenColor { get; set; }
     public bool HasWrittenColor { get; set; }
+    public DateTimeOffset DetectedAt { get; init; } = DateTimeOffset.UtcNow;
     public DateTimeOffset LastBatteryRead { get; set; } = DateTimeOffset.MinValue;
     public DateTimeOffset LastSeen { get; set; } = DateTimeOffset.UtcNow;
 }
@@ -42,6 +46,7 @@ public sealed class DualShock4HidService
     private static readonly OpenConfiguration SharedLowPriorityOpen = CreateSharedOpenConfig();
 
     private readonly HubLoggerService _logger;
+    private readonly object _scanLock = new();
     private readonly ConcurrentDictionary<string, PhysicalDs4Device> _devices = new();
     private readonly ConcurrentDictionary<string, HidOutputJob> _pendingJobs = new(StringComparer.OrdinalIgnoreCase);
     private readonly Channel<string> _outputSignal = Channel.CreateUnbounded<string>(new UnboundedChannelOptions { SingleReader = true });
@@ -52,6 +57,7 @@ public sealed class DualShock4HidService
     /// Bluetooth 0x11 HID writes so Bluetooth remains a pure 1-way lowest-latency input link.
     /// </summary>
     public bool ZeroOutputBtMode { get; set; }
+    public event Action? OnBatteryUpdated;
 
     private readonly record struct HidOutputJob(
         string DevicePath,
@@ -85,7 +91,35 @@ public sealed class DualShock4HidService
         catch (OperationCanceledException) { }
     }
 
-    public IReadOnlyCollection<PhysicalDs4Device> Devices => _devices.Values.ToList();
+    public IReadOnlyCollection<PhysicalDs4Device> Devices => DeduplicateByMac(_devices.Values);
+
+    /// <summary>
+    /// If the exact same physical PS4 controller (same hardware MAC) is exposed simultaneously
+    /// on BOTH USB and Bluetooth by Windows, prefer the lower-latency Wired USB node and hide
+    /// the duplicate Bluetooth shadow so the controller never shows up twice with two slots!
+    /// </summary>
+    private static List<PhysicalDs4Device> DeduplicateByMac(IEnumerable<PhysicalDs4Device> all)
+    {
+        var result = new List<PhysicalDs4Device>();
+        var byId = new Dictionary<string, PhysicalDs4Device>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var dev in all)
+        {
+            if (byId.TryGetValue(dev.Id, out var existing))
+            {
+                // Prefer Wired USB (!IsBluetooth) over Bluetooth when both represent the same physical MAC!
+                if (existing.IsBluetooth && !dev.IsBluetooth)
+                    byId[dev.Id] = dev;
+            }
+            else
+            {
+                byId[dev.Id] = dev;
+            }
+        }
+
+        result.AddRange(byId.Values.OrderBy(d => d.Id, StringComparer.Ordinal));
+        return result;
+    }
 
     private static OpenConfiguration CreateSharedOpenConfig()
     {
@@ -97,89 +131,137 @@ public sealed class DualShock4HidService
 
     public List<PhysicalDs4Device> ScanPhysicalDevices(bool forceBatteryRefresh = false, int activeVirtualDs4Count = 0)
     {
-        var foundPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var now = DateTimeOffset.UtcNow;
-
-        try
+        lock (_scanLock)
         {
-            var hidDevices = DeviceList.Local.GetHidDevices();
-            foreach (var dev in hidDevices)
+            var foundPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var now = DateTimeOffset.UtcNow;
+
+            try
             {
-                if (!IsPhysicalDualShock4(dev, activeVirtualDs4Count, out bool isBluetooth, out bool isClone))
-                    continue;
-
-                string path = dev.DevicePath;
-                foundPaths.Add(path);
-
-                if (_devices.TryGetValue(path, out var existing))
+                var hidDevices = DeviceList.Local.GetHidDevices();
+                foreach (var dev in hidDevices)
                 {
-                    existing.HidRef = dev;
-                    existing.LastSeen = now;
-                    if (forceBatteryRefresh || (now - existing.LastBatteryRead) >= BatteryPollInterval)
+                    if (!IsPhysicalDualShock4(dev, activeVirtualDs4Count, out bool isBluetooth, out bool isClone))
+                        continue;
+
+                    string path = dev.DevicePath;
+                    foundPaths.Add(path);
+
+                    if (_devices.TryGetValue(path, out var existing))
                     {
-                        TryRefreshBattery(dev, existing);
-                        existing.LastBatteryRead = now;
+                        existing.HidRef = dev;
+                        existing.LastSeen = now;
+                        bool needsInitialBattery = existing.BatteryPercent is null && (now - existing.LastBatteryRead).TotalSeconds >= 4;
+                        if (forceBatteryRefresh || needsInitialBattery || (now - existing.LastBatteryRead) >= BatteryPollInterval)
+                        {
+                            TryRefreshBattery(dev, existing);
+                            existing.LastBatteryRead = now;
+                        }
+                        continue;
                     }
-                    continue;
+
+                    string prodName = SafeGetProductName(dev);
+                    string? btMac = TryExtractControllerMac(dev, path, isBluetooth);
+                    string stableId = btMac is not null
+                        ? "ps4-mac-" + btMac.Replace(":", "").ToLowerInvariant()
+                        : "ps4-" + ComputeShortHash(path);
+                    var tracked = new PhysicalDs4Device
+                    {
+                        Id = stableId,
+                        DevicePath = path,
+                        BluetoothAddress = btMac,
+                        HidRef = dev,
+                        ProductName = string.IsNullOrWhiteSpace(prodName)
+                            ? (isClone ? "PS4 Controller (3rd-Party)" : "DualShock 4")
+                            : prodName,
+                        VendorId = dev.VendorID,
+                        ProductId = dev.ProductID,
+                        IsBluetooth = isBluetooth,
+                        IsClone = isClone,
+                        CloneCompatMode = false,
+                        MaxOutputReportLength = SafeGetMaxOutputLen(dev),
+                        MaxInputReportLength = SafeGetMaxInputLen(dev),
+                        DetectedAt = now,
+                        LastSeen = now
+                    };
+
+                    if (isBluetooth)
+                    {
+                        TryWakeBluetoothFullMode(dev);
+                    }
+
+                    TryRefreshBattery(dev, tracked);
+                    tracked.LastBatteryRead = now;
+                    _devices[path] = tracked;
+                    _logger.Success("PS4 HID",
+                        $"Detected {tracked.ProductName} ({(isBluetooth ? "Bluetooth" : "USB")}{(btMac is not null ? $" {btMac}" : "")}{(isClone ? ", 3rd-party" : "")}, VID:{dev.VendorID:X4} PID:{dev.ProductID:X4}, OutLen:{tracked.MaxOutputReportLength}).");
+
+                    // Bluetooth DS4s often take ~1s after slow-blink reconnect before responding with Report 0x11 battery.
+                    // Schedule fast post-handshake retries right after the 550ms lightbar sync so battery % shows up reliably!
+                    if (isBluetooth && tracked.BatteryPercent is null)
+                    {
+                        ScheduleFastBatteryRetries(path);
+                    }
                 }
-
-                string prodName = SafeGetProductName(dev);
-                string stableId = "ps4-" + ComputeShortHash(path);
-                var tracked = new PhysicalDs4Device
-                {
-                    Id = stableId,
-                    DevicePath = path,
-                    HidRef = dev,
-                    ProductName = string.IsNullOrWhiteSpace(prodName)
-                        ? (isClone ? "PS4 Controller (3rd-Party)" : "DualShock 4")
-                        : prodName,
-                    VendorId = dev.VendorID,
-                    ProductId = dev.ProductID,
-                    IsBluetooth = isBluetooth,
-                    IsClone = isClone,
-                    CloneCompatMode = false,
-                    MaxOutputReportLength = SafeGetMaxOutputLen(dev),
-                    MaxInputReportLength = SafeGetMaxInputLen(dev),
-                    LastSeen = now
-                };
-
-                if (isBluetooth)
-                {
-                    TryWakeBluetoothFullMode(dev);
-                }
-
-                TryRefreshBattery(dev, tracked);
-                tracked.LastBatteryRead = now;
-                _devices[path] = tracked;
-                _logger.Success("PS4 HID",
-                    $"Detected {tracked.ProductName} ({(isBluetooth ? "Bluetooth" : "USB")}{(isClone ? ", 3rd-party" : "")}, VID:{dev.VendorID:X4} PID:{dev.ProductID:X4}, OutLen:{tracked.MaxOutputReportLength}).");
             }
-        }
-        catch (Exception ex)
-        {
-            _logger.Warn("PS4 HID", $"HID scan warning: {ex.Message}");
-        }
-
-        foreach (var path in _devices.Keys.ToList())
-        {
-            if (!foundPaths.Contains(path) && _devices.TryRemove(path, out var removed))
+            catch (Exception ex)
             {
-                _logger.Info("PS4 HID", $"Disconnected {removed.ProductName} ({removed.Id}).");
+                _logger.Warn("PS4 HID", $"HID scan warning: {ex.Message}");
             }
-        }
 
-        return _devices.Values.OrderBy(d => d.Id, StringComparer.Ordinal).ToList();
+            foreach (var path in _devices.Keys.ToList())
+            {
+                if (!foundPaths.Contains(path) && _devices.TryRemove(path, out var removed))
+                {
+                    _logger.Info("PS4 HID", $"Disconnected {removed.ProductName} ({removed.Id}).");
+                }
+            }
+
+            return DeduplicateByMac(_devices.Values);
+        }
     }
 
-    public void RefreshBatteriesOnly()
+    private void ScheduleFastBatteryRetries(string devicePath)
+    {
+        _ = Task.Run(async () =>
+        {
+            foreach (int delayMs in new[] { 1200, 2200, 3500 })
+            {
+                await Task.Delay(delayMs);
+                if (!_devices.TryGetValue(devicePath, out var dev) || dev.BatteryPercent is not null)
+                    return;
+                TryWakeBluetoothFullMode(dev.HidRef);
+                TryRefreshBattery(dev.HidRef, dev);
+                dev.LastBatteryRead = DateTimeOffset.UtcNow;
+                if (dev.BatteryPercent is not null)
+                {
+                    OnBatteryUpdated?.Invoke();
+                    return;
+                }
+            }
+        });
+    }
+
+    public bool HasAnyMissingBattery => _devices.Values.Any(d => d.BatteryPercent is null);
+
+    public bool RefreshBatteriesOnly()
     {
         var now = DateTimeOffset.UtcNow;
+        bool updatedAny = false;
         foreach (var tracked in _devices.Values)
         {
-            if ((now - tracked.LastBatteryRead) < BatteryPollInterval) continue;
+            var interval = tracked.BatteryPercent is null ? TimeSpan.FromSeconds(4) : BatteryPollInterval;
+            if ((now - tracked.LastBatteryRead) < interval) continue;
+            int? prev = tracked.BatteryPercent;
+            bool prevChg = tracked.IsCharging;
+            if (tracked.IsBluetooth && tracked.BatteryPercent is null)
+                TryWakeBluetoothFullMode(tracked.HidRef);
             TryRefreshBattery(tracked.HidRef, tracked);
             tracked.LastBatteryRead = now;
+            if (tracked.BatteryPercent != prev || tracked.IsCharging != prevChg)
+                updatedAny = true;
         }
+        return updatedAny;
     }
 
     /// <summary>
@@ -220,60 +302,86 @@ public sealed class DualShock4HidService
     {
         if (!_devices.TryGetValue(devicePath, out var tracked)) return false;
 
-        // Direct cached HidDevice write (<2ms, zero full-bus enumeration!)
-        var hidDev = tracked.HidRef;
-        try
+        // Let brand-new Bluetooth HID connections finish Windows L2CAP handshake before sending first output report!
+        if (tracked.IsBluetooth)
         {
-            using var stream = hidDev.Open(SharedLowPriorityOpen);
-            stream.WriteTimeout = 200;
+            double ageMs = (DateTimeOffset.UtcNow - tracked.DetectedAt).TotalMilliseconds;
+            if (ageMs < 550)
+                Thread.Sleep((int)Math.Clamp(550 - ageMs, 50, 550));
+            if (!_devices.ContainsKey(devicePath)) return false;
+        }
 
-            // Apply hardware LED gamma (2.2) + blue-diode compensation so Red looks pure Red (not pink!)
-            var ledColor = CalibrateColorForDs4Led(color);
+        var hidDev = tracked.HidRef;
+        var ledColor = CalibrateColorForDs4Led(color);
+        bool useBtReport = tracked.IsBluetooth && tracked.MaxOutputReportLength >= 78;
 
-            bool useBtReport = tracked.IsBluetooth && tracked.MaxOutputReportLength >= 78;
-            if (useBtReport)
+        if (useBtReport)
+        {
+            // DS4Windows-proven fix: on Windows BT HID (MaxOutputReportLength=547), send exact 78-byte Report 0x11
+            // via HidD_SetOutputReport control channel FIRST so hidbth.sys never stalls/times out on 547-byte writes!
+            byte[] report78 = BuildBluetoothOutputReport(
+                ledColor, smallRumble, largeRumble, flashOn, flashOff,
+                len: 78,
+                cloneCompat: tracked.CloneCompatMode,
+                btPollIntervalMs: btPollIntervalMs);
+
+            if (TryWriteOutputReportViaControl(devicePath, report78))
             {
-                byte[] report = BuildBluetoothOutputReport(
+                tracked.LastWrittenColor = color;
+                tracked.HasWrittenColor = true;
+                return true;
+            }
+
+            // Secondary path: interrupt pipe WriteFile (exact 78 bytes or MaxOutputReportLength)
+            try
+            {
+                using var stream = hidDev.Open(SharedLowPriorityOpen);
+                stream.WriteTimeout = 350;
+                byte[] reportFull = BuildBluetoothOutputReport(
                     ledColor, smallRumble, largeRumble, flashOn, flashOff,
                     len: Math.Max(78, tracked.MaxOutputReportLength),
                     cloneCompat: tracked.CloneCompatMode,
                     btPollIntervalMs: btPollIntervalMs);
-                stream.Write(report);
+                stream.Write(reportFull);
+                tracked.LastWrittenColor = color;
+                tracked.HasWrittenColor = true;
+                return true;
             }
-            else
+            catch (Exception ex)
             {
-                int usbLen = Math.Max(32, tracked.MaxOutputReportLength);
-                byte[] report = BuildUsbOutputReport(ledColor, smallRumble, largeRumble, flashOn, flashOff, usbLen);
-                stream.Write(report);
+                // Only switch to CloneCompat if the device is still alive (not mid-disconnect!)
+                if (_devices.ContainsKey(devicePath) && !tracked.CloneCompatMode)
+                {
+                    tracked.CloneCompatMode = true;
+                    _logger.Warn("PS4 HID", $"{tracked.ProductName}: BT lightbar write fallback ({ex.Message}); trying clone framing.");
+                    byte[] clone78 = BuildBluetoothOutputReport(
+                        ledColor, smallRumble, largeRumble, flashOn, flashOff,
+                        len: 78, cloneCompat: true, btPollIntervalMs: btPollIntervalMs);
+                    if (TryWriteOutputReportViaControl(devicePath, clone78))
+                    {
+                        tracked.LastWrittenColor = color;
+                        tracked.HasWrittenColor = true;
+                        return true;
+                    }
+                }
+                return false;
             }
+        }
 
+        // Wired USB DS4 (32-byte Report 0x05)
+        try
+        {
+            using var stream = hidDev.Open(SharedLowPriorityOpen);
+            stream.WriteTimeout = 250;
+            int usbLen = Math.Max(32, tracked.MaxOutputReportLength);
+            byte[] report = BuildUsbOutputReport(ledColor, smallRumble, largeRumble, flashOn, flashOff, usbLen);
+            stream.Write(report);
             tracked.LastWrittenColor = color;
             tracked.HasWrittenColor = true;
             return true;
         }
-        catch (Exception ex)
+        catch
         {
-            if (tracked.IsBluetooth && !tracked.CloneCompatMode)
-            {
-                tracked.CloneCompatMode = true;
-                _logger.Warn("PS4 HID", $"{tracked.ProductName}: standard BT lightbar write failed ({ex.Message}); enabling clone compatibility mode.");
-                try
-                {
-                    var ledColor = CalibrateColorForDs4Led(color);
-                    using var stream = hidDev.Open(SharedLowPriorityOpen);
-                    stream.WriteTimeout = 200;
-                    byte[] fallback = BuildBluetoothOutputReport(
-                        ledColor, smallRumble, largeRumble, flashOn, flashOff,
-                        len: Math.Max(78, tracked.MaxOutputReportLength),
-                        cloneCompat: true,
-                        btPollIntervalMs: btPollIntervalMs);
-                    stream.Write(fallback);
-                    tracked.LastWrittenColor = color;
-                    tracked.HasWrittenColor = true;
-                    return true;
-                }
-                catch { }
-            }
             return false;
         }
     }
@@ -441,9 +549,22 @@ public sealed class DualShock4HidService
         try
         {
             using var stream = dev.Open(SharedLowPriorityOpen);
-            var feature = new byte[37];
-            feature[0] = 0x02;
-            stream.GetFeature(feature);
+            int featLen = Math.Max(41, SafeGetMaxFeatureLen(dev));
+            // Bluetooth DS4 requires Feature Report 0x05 (buffer >= MaxFeatureReportLength on Windows HidD_GetFeature!)
+            // to switch from basic 10-byte Report 0x01 into full 78-byte Extended Report 0x11 (carrying battery % at byte 32)!
+            try
+            {
+                var btCal = new byte[featLen];
+                btCal[0] = 0x05;
+                stream.GetFeature(btCal);
+                return;
+            }
+            catch { }
+
+            // Fallback: Feature Report 0x02 for certain 3rd-party/dongle firmwares
+            var usbCal = new byte[Math.Max(37, featLen)];
+            usbCal[0] = 0x02;
+            stream.GetFeature(usbCal);
         }
         catch { }
     }
@@ -453,13 +574,14 @@ public sealed class DualShock4HidService
         try
         {
             using var stream = dev.Open(SharedLowPriorityOpen);
-            stream.ReadTimeout = 35;
+            stream.ReadTimeout = 110;
 
             var buf = new byte[Math.Max(78, tracked.MaxInputReportLength)];
             byte? latestStatus = null;
+            bool wokeBtDuringRead = false;
 
-            // Drain up to 4 buffered HID packets so we read the freshest hardware report, not stale OS cache!
-            for (int attempt = 0; attempt < 4; attempt++)
+            // Drain up to 12 buffered HID packets so we clear queued basic 0x01 reports and catch fresh 0x11 reports!
+            for (int attempt = 0; attempt < 12; attempt++)
             {
                 int read;
                 try { read = stream.Read(buf, 0, buf.Length); }
@@ -470,10 +592,24 @@ public sealed class DualShock4HidService
                 if (reportId == 0x01 && read >= 31 && !tracked.IsBluetooth)
                 {
                     latestStatus = buf[30];
+                    if (attempt >= 3) break;
                 }
                 else if (reportId == 0x11 && read >= 33)
                 {
                     latestStatus = buf[32];
+                    if (attempt >= 3) break;
+                }
+                else if (reportId == 0x01 && tracked.IsBluetooth && !wokeBtDuringRead)
+                {
+                    // Still in basic BT Report 0x01 mode — request Feature Report 0x05 to unlock Extended Report 0x11!
+                    wokeBtDuringRead = true;
+                    try
+                    {
+                        var btCal = new byte[Math.Max(41, SafeGetMaxFeatureLen(dev))];
+                        btCal[0] = 0x05;
+                        stream.GetFeature(btCal);
+                    }
+                    catch { }
                 }
             }
 
@@ -536,10 +672,97 @@ public sealed class DualShock4HidService
         return table;
     }
 
+    private static string? TryExtractControllerMac(HidDevice dev, string devicePath, bool isBluetooth)
+    {
+        // 1. On Windows Bluetooth DS4, HidDevice.GetSerialNumber() returns the 12-hex MAC (e.g. "a05a5f9492b2")
+        string? fromSerial = ControllerIdentity.NormalizeMac(SafeGetSerial(dev));
+        if (fromSerial is not null)
+            return fromSerial;
+
+        // 2. On Wired USB DualShock 4 (both v1 05C4 & v2 09CC), Windows HidD_GetFeature requires buffer >= MaxFeatureReportLength (typically 64)!
+        //    Feature Report 0x12 (official Sony DS4 USB MAC report) AND 0x81 both return the 6-byte hardware BT MAC
+        //    in little-endian order at buf[6]..buf[1] — unifying USB & Bluetooth identity & deduplicating simultaneous connections!
+        if (!isBluetooth)
+        {
+            try
+            {
+                using var stream = dev.Open(SharedLowPriorityOpen);
+                int featLen = Math.Max(64, SafeGetMaxFeatureLen(dev));
+
+                foreach (byte reportId in new byte[] { 0x12, 0x81 })
+                {
+                    try
+                    {
+                        var feat = new byte[featLen];
+                        feat[0] = reportId;
+                        stream.GetFeature(feat);
+                        string macHex = $"{feat[6]:X2}:{feat[5]:X2}:{feat[4]:X2}:{feat[3]:X2}:{feat[2]:X2}:{feat[1]:X2}";
+                        string? normUsb = ControllerIdentity.NormalizeMac(macHex);
+                        if (normUsb is not null)
+                            return normUsb;
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+        }
+
+        // 3. Fallback: some BT stacks embed the 12-hex MAC directly in the HID instance path
+        foreach (string part in devicePath.Split('#', '&', '_'))
+        {
+            string? fromPath = ControllerIdentity.NormalizeMac(part);
+            if (fromPath is not null)
+                return fromPath;
+        }
+        return null;
+    }
+
+    private const uint GenericRead = 0x80000000;
+    private const uint GenericWrite = 0x40000000;
+    private const uint FileShareRead = 0x00000001;
+    private const uint FileShareWrite = 0x00000002;
+    private const uint OpenExisting = 3;
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern SafeFileHandle CreateFileW(
+        string lpFileName,
+        uint dwDesiredAccess,
+        uint dwShareMode,
+        IntPtr lpSecurityAttributes,
+        uint dwCreationDisposition,
+        uint dwFlagsAndAttributes,
+        IntPtr hTemplateFile);
+
+    [DllImport("hid.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool HidD_SetOutputReport(SafeFileHandle hidDeviceObject, byte[] lpReportBuffer, uint reportBufferLength);
+
+    private static bool TryWriteOutputReportViaControl(string devicePath, byte[] report)
+    {
+        try
+        {
+            using var handle = CreateFileW(
+                devicePath,
+                GenericRead | GenericWrite,
+                FileShareRead | FileShareWrite,
+                IntPtr.Zero,
+                OpenExisting,
+                0,
+                IntPtr.Zero);
+            if (handle.IsInvalid) return false;
+            return HidD_SetOutputReport(handle, report, (uint)report.Length);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     private static string SafeGetProductName(HidDevice d) { try { return d.GetProductName() ?? ""; } catch { return ""; } }
     private static string SafeGetSerial(HidDevice d) { try { return d.GetSerialNumber() ?? ""; } catch { return ""; } }
     private static int SafeGetMaxInputLen(HidDevice d) { try { return d.GetMaxInputReportLength(); } catch { return 0; } }
     private static int SafeGetMaxOutputLen(HidDevice d) { try { return d.GetMaxOutputReportLength(); } catch { return 0; } }
+    private static int SafeGetMaxFeatureLen(HidDevice d) { try { return d.GetMaxFeatureReportLength(); } catch { return 0; } }
 
     private static string ComputeShortHash(string input)
     {

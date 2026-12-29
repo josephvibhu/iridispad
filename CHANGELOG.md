@@ -2,6 +2,13 @@
 
 All notable changes to **IridisPad** are documented here.
 
+## [1.5.2] — Explicit Scan Mode, Win11 HID Binder, MAC Gamer-Tags & Wireless Power Off
+- **Explicit Scan Mode Only**: Removed always-on background Bluetooth auto-pairing so new controllers can *only* pair when you click **Start Scan & Pair PS4** (cancelable anytime with **Stop Scan**).
+- **Windows 11 HID Driver Binder**: Fixes the Windows 11 `(Ghost Connected)` pairing stub by binding `HumanInterfaceDeviceServiceClass_UUID` on the real local Bluetooth radio handle (`hRadio` + `BluetoothGetDeviceInfo` + `DISABLE → ENABLE` kick when needed).
+- **1-Click Wireless PS4 Power Off**: Added per-controller **Power Off** and **Power Off All Wireless** buttons using native `IOCTL_BTH_DISCONNECT_DEVICE` (`0x41000C`) — powers off PS4 controllers in `<0.5s` without unpairing.
+- **Persistent MAC → Unique Gamer-Tag Usernames + USB/BT Deduplication**: Reads hardware Bluetooth MAC over both Bluetooth and Wired USB (Feature Report `0x12` & `0x81`), assigns memorable deterministic gamer-tags (e.g. `ShadowRaptor`, `MagmaBison`), and collapses simultaneous USB + Bluetooth connections of the same physical controller into a single slot.
+- **Zero BT Lightbar Timeouts & Reliable Wireless Battery `%`**: Sends exact 78-byte BT Report `0x11` via `HidD_SetOutputReport`, wakes full BT mode with Feature Report `0x05`, and retries post-handshake battery reads automatically.
+
 ## [1.5.1] — New Official Iris-Wheel Logo, Banner & SEO/AEO Website
 - **New Official Brand Identity**: Updated Windows `.ico` (16–256px), Desktop App/Tray icon, Android/iOS PWA icons (`192×192`, `512×512`, `favicon.png`), dashboard 8-color Iris accent bar, GitHub hero banner (Sora typography), and `1200×630` OpenGraph card.
 - **Official Landing Page**: Live at https://josephvibhu.github.io/iridispad/ with QR-first mobile gamepad showcase, comparison matrix, FAQ, Schema.org JSON-LD, and `llms.txt`.

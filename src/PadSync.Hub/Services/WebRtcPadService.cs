@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Net;
 using PadSync.Hub.Models;
 using SIPSorcery.Net;
 
@@ -12,12 +13,14 @@ namespace PadSync.Hub.Services;
 public sealed class WebRtcPadService : IDisposable
 {
     private readonly HubLoggerService _logger;
+    private readonly NetworkDiscoveryService _network;
     private readonly ConcurrentDictionary<string, RTCPeerConnection> _peers = new();
     private readonly ConcurrentDictionary<string, RTCDataChannel> _dataChannels = new();
 
-    public WebRtcPadService(HubLoggerService logger)
+    public WebRtcPadService(HubLoggerService logger, NetworkDiscoveryService network)
     {
         _logger = logger;
+        _network = network;
     }
 
     public async Task<(string? AnswerSdp, string? Error)> HandleOfferAsync(
@@ -32,10 +35,12 @@ public sealed class WebRtcPadService : IDisposable
 
         try
         {
-            // Pure LAN host ICE candidates — zero external STUN/TURN servers required!
+            // Pure LAN host ICE candidates bound to the PC's real Wi-Fi/Ethernet IP (e.g., 10.0.0.217)
+            // so SIPSorcery doesn't advertise unreachable WSL/Hyper-V virtual adapters to the phone!
             var cfg = new RTCConfiguration
             {
-                iceServers = new List<RTCIceServer>()
+                iceServers = new List<RTCIceServer>(),
+                X_BindAddress = IPAddress.TryParse(_network.HostIp, out var lanIp) ? lanIp : null
             };
 
             var pc = new RTCPeerConnection(cfg);
@@ -47,6 +52,15 @@ public sealed class WebRtcPadService : IDisposable
             {
                 if (state == RTCIceGatheringState.complete)
                     gatheringDone.TrySetResult(true);
+            };
+
+            pc.oniceconnectionstatechange += iceState =>
+            {
+                if (iceState is RTCIceConnectionState.failed or RTCIceConnectionState.disconnected)
+                {
+                    _logger.Warn("WebRTC UDP", $"ICE {iceState} for {sessionId} (check Windows Firewall inbound UDP for IridisPad.exe; staying on WebSocket fallback).");
+                    onUdpStateChanged(false);
+                }
             };
 
             pc.onconnectionstatechange += state =>
@@ -115,10 +129,11 @@ public sealed class WebRtcPadService : IDisposable
 
             // Wait briefly for host LAN UDP ICE candidates to be embedded in localDescription.sdp
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            timeoutCts.CancelAfter(600);
+            timeoutCts.CancelAfter(1000);
             try { await gatheringDone.Task.WaitAsync(timeoutCts.Token); } catch { }
 
             string finalSdp = pc.localDescription?.sdp.ToString() ?? answer.sdp;
+            _logger.Info("WebRTC UDP", $"Sent LAN UDP SDP answer ({_network.HostIp}) to {sessionId}; waiting for DataChannel open...");
             return (finalSdp, null);
         }
         catch (Exception ex)

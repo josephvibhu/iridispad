@@ -289,6 +289,15 @@ export default function App() {
                     Cancel Swap
                   </button>
                 )}
+                {slots.some((s) => s.kind === 'PhysicalDs4' && s.transport === 'Bluetooth') && (
+                  <button
+                    className="btn btn-sm btn-danger"
+                    title="Turn off all wireless Bluetooth PS4 controllers cleanly (keeps pairings intact)"
+                    onClick={() => postJson('/api/bluetooth/power-off-all')}
+                  >
+                    <Power size={13} /> Power Off All Wireless
+                  </button>
+                )}
                 <button className="btn btn-sm" onClick={() => postJson('/api/slots/reset-colors')}>
                   Reset All to Auto
                 </button>
@@ -318,16 +327,20 @@ export default function App() {
             )}
           </section>
 
-          {/* PS4 Bluetooth Auto-Repair Center */}
+          {/* PS4 Bluetooth Scan & Pair Center (Explicit Scan Mode Only) */}
           <section className="panel">
             <div className="panel-header">
               <div>
                 <div className="panel-title">
                   <Bluetooth size={17} color="#38bdf8" />
-                  PS4 Bluetooth Auto-Pair &amp; Repair (Slow + Fast Blink)
-                  {system.fastBlinkWatcherActive && (
+                  PS4 Bluetooth Scan &amp; Pair
+                  {system.scanModeActive ? (
                     <span className="pill ok" style={{ marginLeft: 6, padding: '2px 8px', fontSize: '0.7rem' }}>
-                      Auto Fast-Blink Listening
+                      Scan Mode Active ({system.scanSecondsRemaining}s)
+                    </span>
+                  ) : (
+                    <span className="pill" style={{ marginLeft: 6, padding: '2px 8px', fontSize: '0.7rem', opacity: 0.8 }}>
+                      Idle (No Auto-Pair)
                     </span>
                   )}
                   {zombieCount > 0 && (
@@ -337,22 +350,34 @@ export default function App() {
                   )}
                 </div>
                 <div className="panel-subtitle">
-                  Handles BOTH Slow-Blink (PS reconnect) &amp; Fast-Blink (SHARE+PS) automatically — clears ghost &quot;Connected&quot; profiles without Windows Settings.
+                  New controllers only pair while Scan Mode is active — zero background auto-pairing. Click Scan, then hold SHARE+PS (or tap PS).
                 </div>
               </div>
 
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <button
-                  className="btn btn-primary"
-                  disabled={btBusy}
-                  onClick={handleRepairPair}
-                >
-                  <Wrench size={15} />
-                  {btBusy ? 'Scanning & Pairing...' : '1-Click Repair & Pair PS4'}
-                </button>
+                {system.scanModeActive || btBusy ? (
+                  <button
+                    className="btn btn-danger"
+                    onClick={async () => {
+                      await postJson('/api/bluetooth/scan-stop');
+                      setBtBusy(false);
+                      setBtMessage('Scan Mode stopped.');
+                    }}
+                  >
+                    Stop Scan {system.scanSecondsRemaining > 0 ? `(${system.scanSecondsRemaining}s)` : ''}
+                  </button>
+                ) : (
+                  <button
+                    className="btn btn-primary"
+                    onClick={handleRepairPair}
+                  >
+                    <Wrench size={15} />
+                    Start Scan &amp; Pair PS4
+                  </button>
+                )}
                 <button
                   className="btn"
-                  disabled={btBusy}
+                  disabled={btBusy || system.scanModeActive}
                   onClick={async () => {
                     const r = await postJson('/api/bluetooth/purge-stale');
                     setBtMessage(`Purged ${r.removed ?? 0} stale/ghost PS4 Bluetooth pairing(s).`);
@@ -366,7 +391,7 @@ export default function App() {
               </div>
             </div>
 
-            {btMessage && (
+            {(system.scanStatusMessage || btMessage) && (
               <div
                 style={{
                   padding: '10px 12px',
@@ -378,7 +403,7 @@ export default function App() {
                   marginBottom: 12,
                 }}
               >
-                {btMessage}
+                {system.scanStatusMessage || btMessage}
               </div>
             )}
 
@@ -732,15 +757,6 @@ export default function App() {
             </div>
 
             <div className="toggle-row">
-              <span>PS4 Bluetooth Auto-Heal Watcher</span>
-              <input
-                type="checkbox"
-                checked={system.autoRepairWatcherEnabled}
-                onChange={(e) => postJson('/api/settings/auto-repair', { enabled: e.target.checked })}
-              />
-            </div>
-
-            <div className="toggle-row">
               <span>Require 6-Digit PIN on Wi-Fi</span>
               <input
                 type="checkbox"
@@ -845,6 +861,11 @@ function SlotCard({
               <>
                 {slot.transport === 'Bluetooth' ? <Bluetooth size={12} /> : <Usb size={12} />}
                 <span>{slot.transport === 'Bluetooth' ? 'PS4 Bluetooth' : 'PS4 USB'}</span>
+                {slot.bluetoothAddress && (
+                  <span style={{ color: '#94a3b8', fontFamily: 'monospace', fontSize: '0.72rem' }}>
+                    • {slot.bluetoothAddress.slice(-5)}
+                  </span>
+                )}
                 {slot.isClone && <span style={{ color: '#fbbf24' }}>• 3rd-Party</span>}
               </>
             )}
@@ -963,15 +984,24 @@ function SlotCard({
         )}
 
         {slot.kind === 'PhysicalDs4' && slot.transport === 'Bluetooth' && (
-          <button
-            className="btn btn-sm"
-            title="Toggle Bluetooth Clone Compatibility framing if lightbar doesn't update on a 3rd-party DS4"
-            onClick={() =>
-              postJson(`/api/slots/${slot.id}/clone-compat`, { enabled: !slot.cloneCompatMode })
-            }
-          >
-            {slot.cloneCompatMode ? 'Clone Mode: ON' : 'Clone Mode: OFF'}
-          </button>
+          <>
+            <button
+              className="btn btn-sm btn-danger"
+              title="Power off this wireless PS4 controller immediately (without unpairing or holding the PS button)"
+              onClick={() => postJson(`/api/slots/${slot.id}/power-off`)}
+            >
+              <Power size={12} /> Power Off
+            </button>
+            <button
+              className="btn btn-sm"
+              title="Toggle Bluetooth Clone Compatibility framing if lightbar doesn't update on a 3rd-party DS4"
+              onClick={() =>
+                postJson(`/api/slots/${slot.id}/clone-compat`, { enabled: !slot.cloneCompatMode })
+              }
+            >
+              {slot.cloneCompatMode ? 'Clone Mode: ON' : 'Clone Mode: OFF'}
+            </button>
+          </>
         )}
       </div>
     </div>

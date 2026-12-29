@@ -53,6 +53,9 @@ export interface SystemStatusDto {
   bluetoothRadioAvailable: boolean;
   autoRepairWatcherEnabled: boolean;
   fastBlinkWatcherActive: boolean;
+  scanModeActive: boolean;
+  scanSecondsRemaining: number;
+  scanStatusMessage: string | null;
   autoLightbarSyncEnabled: boolean;
   autoProfileMode: boolean;
   autoGameModeOnLaunch: boolean;

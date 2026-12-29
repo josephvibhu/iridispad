@@ -1,0 +1,32 @@
+name: Controller / Phone Compatibility Report
+description: Share whether your PS4 controller (OEM/clone), phone, or game works with IridisPad
+title: "[Compat]: "
+labels: ["compatibility"]
+body:
+  - type: input
+    id: controller
+    attributes:
+      label: Controller / Phone Model
+      placeholder: "e.g. Sony DS4 v2 (CUH-ZCT2), 3rd-party PS4 clone, iPhone 15 Safari, Galaxy S24 Chrome"
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: Result
+      options:
+        - Works Perfectly
+        - Works with Minor Issue
+        - Does Not Work
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game(s) & Platform Tested
+      placeholder: "e.g. EA FC 26 (Steam), Rocket League (Epic), Overcooked 2"
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes (Ping, Battery %, Lightbar, Power Off, Haptics)
+      placeholder: Share your ping (ms), whether battery % & colors worked, and any tips!

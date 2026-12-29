@@ -102,7 +102,7 @@ public sealed class SlotOrchestrator : IHostedService, IDisposable
         _adbUsb = adbUsb;
         _logger = logger;
 
-        _bluetooth.AutoRepairWatcherEnabled = _store.Config.AutoRepairWatcherEnabled;
+        _bluetooth.AutoRepairWatcherEnabled = false; // Explicit Scan Mode only — never auto-pairs behind your back!
         _ds4Hid.ZeroOutputBtMode = _store.Config.ZeroOutputBtMode;
         _sound.Enabled = _store.Config.AudioChimesEnabled;
         _network.PinRequired = _store.Config.PinRequired;
@@ -110,6 +110,8 @@ public sealed class SlotOrchestrator : IHostedService, IDisposable
         // Start every session in clean Automatic slot-color mode (P1 Blue, P2 Red, P3 Green, P4 Pink)
         // with per-slot manual overrides applied on demand!
         _vigem.OnFeedbackReceived += HandleViGEmFeedback;
+        _bluetooth.OnScanStateChanged += NotifyStateChanged;
+        _ds4Hid.OnBatteryUpdated += NotifyStateChanged;
         _bluetooth.OnControllerAutoPaired += () =>
         {
             _sound.PlayPairConfirmed();
@@ -175,10 +177,9 @@ public sealed class SlotOrchestrator : IHostedService, IDisposable
         // Pre-plug reserved virtual slots BEFORE user launches EA FC 26!
         SyncPrePluggedSlots(_store.Config.PrePluggedMobileSlots, ActiveProfile.MobileVirtualTarget, isUserManual: false);
         RefreshHardwareAndSync(forceHidScan: true);
-        _cachedBtDevices = _bluetooth.GetPairedDevices(LiveBluetoothDs4Count);
+        _cachedBtDevices = _bluetooth.GetPairedDevices(LiveBluetoothDs4Count, LiveBluetoothDs4Macs);
 
-        if (!_store.Config.GameModeEnabled && _bluetooth.AutoRepairWatcherEnabled)
-            _bluetooth.StartBackgroundFastBlinkWatcher();
+        // Explicit Scan Mode only: never run background BT auto-pairing at startup!
 
         _pollTimer = new System.Threading.Timer(_ => SafePollTick(), null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2));
         return Task.CompletedTask;
@@ -187,6 +188,84 @@ public sealed class SlotOrchestrator : IHostedService, IDisposable
     public int LiveBluetoothDs4Count
     {
         get { lock (_stateLock) return _physicalDs4s.Count(d => d.IsBluetooth); }
+    }
+
+    public HashSet<string> LiveBluetoothDs4Macs
+    {
+        get
+        {
+            lock (_stateLock)
+            {
+                return _physicalDs4s
+                    .Where(d => d.IsBluetooth && !string.IsNullOrWhiteSpace(d.BluetoothAddress))
+                    .Select(d => d.BluetoothAddress!)
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            }
+        }
+    }
+
+    public bool CheckBtHidMounted(string? expectedMac)
+    {
+        RefreshHardwareAndSync(forceHidScan: true);
+        lock (_stateLock)
+        {
+            if (!string.IsNullOrWhiteSpace(expectedMac))
+            {
+                if (_physicalDs4s.Any(d => d.IsBluetooth && string.Equals(d.BluetoothAddress, expectedMac, StringComparison.OrdinalIgnoreCase)))
+                    return true;
+            }
+            return _physicalDs4s.Any(d => d.IsBluetooth && (DateTimeOffset.UtcNow - d.DetectedAt).TotalSeconds < 15);
+        }
+    }
+
+    public bool PowerOffSlot(string slotId)
+    {
+        PhysicalDs4Device? phys;
+        string? mac = null;
+        lock (_stateLock)
+        {
+            phys = _physicalDs4s.FirstOrDefault(d => d.Id == slotId);
+            mac = phys?.BluetoothAddress;
+        }
+
+        if (phys is null || !phys.IsBluetooth) return false;
+
+        // If HID didn't expose a serial MAC (some clones), match the connected BT DS4 record
+        if (string.IsNullOrWhiteSpace(mac))
+        {
+            var liveBt = _bluetooth.GetPairedDevices(LiveBluetoothDs4Count, LiveBluetoothDs4Macs)
+                .FirstOrDefault(d => d.IsDs4Candidate && d.IsConnected);
+            mac = liveBt?.Address;
+        }
+
+        if (string.IsNullOrWhiteSpace(mac)) return false;
+
+        bool ok = _bluetooth.PowerOffController(mac);
+        if (ok)
+        {
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(750);
+                RefreshHardwareAndSync(forceHidScan: true);
+                RefreshBluetoothList();
+            });
+        }
+        return ok;
+    }
+
+    public int PowerOffAllWirelessDs4()
+    {
+        int count = _bluetooth.PowerOffAllConnectedDs4(LiveBluetoothDs4Macs);
+        if (count > 0)
+        {
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(750);
+                RefreshHardwareAndSync(forceHidScan: true);
+                RefreshBluetoothList();
+            });
+        }
+        return count;
     }
 
     public Task StopAsync(CancellationToken cancellationToken)
@@ -249,17 +328,19 @@ public sealed class SlotOrchestrator : IHostedService, IDisposable
                 return;
             }
 
-            if (_tickCounter % 15 == 0)
+            if (_tickCounter % 15 == 0 || (_tickCounter % 2 == 0 && _ds4Hid.HasAnyMissingBattery))
             {
-                _ds4Hid.RefreshBatteriesOnly();
-                RefreshHardwareAndSync(forceHidScan: false);
+                bool battUpdated = _ds4Hid.RefreshBatteriesOnly();
+                if (battUpdated || _tickCounter % 15 == 0)
+                    RefreshHardwareAndSync(forceHidScan: false);
             }
 
-            if (_tickCounter % 5 == 0)
+            if (_tickCounter % 3 == 0)
             {
                 int liveBt = LiveBluetoothDs4Count;
-                _cachedBtDevices = _bluetooth.GetPairedDevices(liveBt);
-                _bluetooth.TickAutoHealWatcher(liveBt);
+                var liveMacs = LiveBluetoothDs4Macs;
+                _cachedBtDevices = _bluetooth.GetPairedDevices(liveBt, liveMacs);
+                _bluetooth.TickAutoHealWatcher(liveBt, liveMacs);
                 EvaluateAutoMode();
             }
         }
@@ -345,7 +426,7 @@ public sealed class SlotOrchestrator : IHostedService, IDisposable
         {
             changed = ds4List.Count != _physicalDs4s.Count ||
                       physicalXInput.Count != _physicalXInputIndices.Count ||
-                      !ds4List.Select(d => d.Id).SequenceEqual(_physicalDs4s.Select(d => d.Id));
+                      !ds4List.Select(d => (d.Id, d.IsBluetooth)).SequenceEqual(_physicalDs4s.Select(d => (d.Id, d.IsBluetooth)));
 
             _physicalDs4s = ds4List;
             _physicalXInputIndices = physicalXInput;
@@ -365,11 +446,12 @@ public sealed class SlotOrchestrator : IHostedService, IDisposable
                     {
                         if (_lowBatteryChimedIds.Add(dev.Id))
                         {
-                            _logger.Warn("Battery", $"Player {slotNum} ({dev.ProductName}) low battery ({dev.BatteryPercent}%)!");
+                            string tagName = GetControllerDisplayName(dev);
+                            _logger.Warn("Battery", $"Player {slotNum} ({tagName}) low battery ({dev.BatteryPercent}%)!");
                             _sound.PlayLowBattery();
                             EmitUsefulNotification(
                                 $"Low Battery — Player {slotNum}",
-                                $"{dev.ProductName} is at {dev.BatteryPercent}%. Plug in USB before kickoff!",
+                                $"{tagName} is at {dev.BatteryPercent}%. Plug in USB before kickoff!",
                                 isWarning: true);
                         }
                     }
@@ -669,13 +751,11 @@ public sealed class SlotOrchestrator : IHostedService, IDisposable
         catch { }
 
         if (enabled)
-            _bluetooth.StopBackgroundFastBlinkWatcher();
-        else if (_bluetooth.AutoRepairWatcherEnabled)
-            _bluetooth.StartBackgroundFastBlinkWatcher();
+            _bluetooth.StopScanMode();
 
         _logger.Success("GameMode", enabled
-            ? $"{(isAuto ? "Auto-" : "")}Game Mode ON: froze BT watchers, HID polling & blocking GC for zero-stutter gameplay."
-            : $"{(isAuto ? "Auto-" : "")}Game Mode OFF: resumed fast-blink BT watcher & live monitoring.");
+            ? $"{(isAuto ? "Auto-" : "")}Game Mode ON: froze BT scans, HID polling & blocking GC for zero-stutter gameplay."
+            : $"{(isAuto ? "Auto-" : "")}Game Mode OFF: resumed live controller monitoring.");
         OnGameModeChanged?.Invoke(enabled);
         NotifyStateChanged();
     }
@@ -979,11 +1059,13 @@ public sealed class SlotOrchestrator : IHostedService, IDisposable
             {
                 int slotNum = _assignedSlotNumbers.GetValueOrDefault(dev.Id, 1);
                 var color = GetEffectiveSlotColorLocked(dev.Id, slotNum);
+                string displayName = GetControllerDisplayName(dev);
+
                 slots.Add(new ControllerSlotDto
                 {
                     Id = dev.Id,
                     SlotNumber = slotNum,
-                    Name = _store.Config.DeviceNicknames.GetValueOrDefault(dev.Id, dev.ProductName),
+                    Name = displayName,
                     Kind = ControllerKind.PhysicalDs4,
                     Transport = dev.IsBluetooth ? ConnectionTransport.Bluetooth : ConnectionTransport.Usb,
                     IsConnected = true,
@@ -993,7 +1075,8 @@ public sealed class SlotOrchestrator : IHostedService, IDisposable
                     IsCharging = dev.IsCharging,
                     ColorHex = color.Hex,
                     IsManualColor = _customColorOverrides.ContainsKey(dev.Id),
-                    DevicePath = dev.DevicePath
+                    DevicePath = dev.DevicePath,
+                    BluetoothAddress = dev.BluetoothAddress
                 });
             }
 
@@ -1062,6 +1145,9 @@ public sealed class SlotOrchestrator : IHostedService, IDisposable
                 BluetoothRadioAvailable = _bluetooth.RadioAvailable,
                 AutoRepairWatcherEnabled = _bluetooth.AutoRepairWatcherEnabled,
                 FastBlinkWatcherActive = _bluetooth.IsBackgroundWatcherActive,
+                ScanModeActive = _bluetooth.IsScanModeActive,
+                ScanSecondsRemaining = _bluetooth.ScanSecondsRemaining,
+                ScanStatusMessage = _bluetooth.ScanStatusMessage,
                 AutoLightbarSyncEnabled = _store.Config.AutoLightbarSyncEnabled,
                 AutoProfileMode = _store.Config.AutoProfileMode,
                 AutoGameModeOnLaunch = _store.Config.AutoGameModeOnLaunch,
@@ -1091,6 +1177,15 @@ public sealed class SlotOrchestrator : IHostedService, IDisposable
             BluetoothDevices = _cachedBtDevices,
             RecentLogs = _logger.GetRecent(50)
         };
+    }
+
+    private string GetControllerDisplayName(PhysicalDs4Device dev)
+    {
+        if (_store.Config.DeviceNicknames.TryGetValue(dev.Id, out var customNick) && !string.IsNullOrWhiteSpace(customNick))
+            return customNick;
+        if (!string.IsNullOrWhiteSpace(dev.BluetoothAddress))
+            return _store.GetOrCreateMacUsername(dev.BluetoothAddress);
+        return ControllerIdentity.GenerateGamerTag(dev.Id);
     }
 
     private BluetoothHealthDto ComputeBluetoothHealth()
@@ -1123,7 +1218,7 @@ public sealed class SlotOrchestrator : IHostedService, IDisposable
 
     public void RefreshBluetoothList()
     {
-        _cachedBtDevices = _bluetooth.GetPairedDevices(LiveBluetoothDs4Count);
+        _cachedBtDevices = _bluetooth.GetPairedDevices(LiveBluetoothDs4Count, LiveBluetoothDs4Macs);
         NotifyStateChanged();
     }
 

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Use Your Phone as a PC Controller Without Installing Any App (Free &amp; Open-Source) | IridisPad</title>
+  <meta name="description" content="Turn any Android or iPhone into a fullscreen Xbox 360 or PS4 PC controller in 5 seconds by scanning a QR code. Zero Play Store app, zero ads, ~1ms USB or Wi-Fi UDP. Free open-source alternative to Monect PC Remote." />
+  <link rel="canonical" href="https://josephvibhu.github.io/iridispad/use-phone-as-pc-controller.html" />
+  <meta property="og:title" content="Use Your Phone as a PC Controller Without Installing Any App — IridisPad" />
+  <meta property="og:description" content="Scan a QR code on your PC to turn any Android or iPhone into a fullscreen Xbox 360 or PS4 gamepad. Free, open-source, zero ads, ~1ms USB or Wi-Fi." />
+  <meta property="og:image" content="https://josephvibhu.github.io/iridispad/assets/og-card.png" />
+  <meta property="og:url" content="https://josephvibhu.github.io/iridispad/use-phone-as-pc-controller.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="assets/iridispad-icon.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "How to Use Your Phone as a PC Controller Without Installing a Mobile App",
+    "description": "Turn any Android or iPhone into a fullscreen Xbox 360 or PS4 controller on Windows 10/11 by scanning a QR code with IridisPad.",
+    "totalTime": "PT1M",
+    "step": [
+      { "@type": "HowToStep", "name": "Install IridisPad on Windows", "text": "Download and launch IridisPad (Windows 10/11 x64). It automatically binds your local Wi-Fi IP and displays a QR code." },
+      { "@type": "HowToStep", "name": "Scan the QR Code on Your Phone", "text": "Point your Android or iPhone camera at the QR code on screen. The fullscreen mobile gamepad opens directly in your browser — no Play Store or APK install." },
+      { "@type": "HowToStep", "name": "Play Any Steam, Epic, or Local PC Game", "text": "IridisPad creates a native ViGEmBus Xbox 360 or DualShock 4 virtual controller in the next open player slot automatically." }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is IridisPad a free alternative to Monect PC Remote and DroidJoy?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. IridisPad is 100% free, MIT open-source, has zero ads or subscriptions, requires no phone app install, and runs at ~29 MB RAM when minimized to the Windows System Tray." }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I use my phone as a PC controller over USB for ~1ms latency?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. IridisPad includes a 1-Click Official Google ADB downloader that tunnels your phone over USB (adb reverse tcp:7777 tcp:7777) for ~1ms wired latency." }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#0E1018; --card:#141826; --border:rgba(148,163,184,.18); --text:#F1F5F9; --muted:#94A3B8; --accent:#2F7BFF; --green:#3DDC84; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+    .wrap { max-width:920px; margin:0 auto; padding:28px 20px 64px; }
+    .nav { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:28px; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-weight:800; font-size:1.05rem; }
+    .brand img { width:30px; height:30px; border-radius:7px; }
+    .nav-links { display:flex; gap:14px; font-size:.9rem; flex-wrap:wrap; }
+    .nav-links a { color:var(--muted); text-decoration:none; }
+    .nav-links a:hover { color:#fff; }
+    .hero { background:linear-gradient(145deg,#151a2e,#101422); border:1px solid var(--border); border-radius:18px; padding:32px; margin-bottom:24px; }
+    h1 { font-size:clamp(1.7rem,3.6vw,2.45rem); line-height:1.2; margin:0 0 14px; }
+    .lead { color:#cbd5e1; font-size:1.05rem; margin:0 0 22px; }
+    .cta-row { display:flex; gap:12px; flex-wrap:wrap; }
+    .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 20px; border-radius:10px; font-weight:700; text-decoration:none; font-size:.95rem; }
+    .btn-primary { background:var(--accent); color:#fff; }
+    .btn-secondary { background:rgba(255,255,255,.06); color:#fff; border:1px solid var(--border); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:18px; }
+    h2 { margin:0 0 12px; font-size:1.3rem; }
+    table { width:100%; border-collapse:collapse; font-size:.92rem; }
+    th,td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); }
+    th { color:#cbd5e1; }
+    .ok { color:var(--green); font-weight:700; }
+    footer { margin-top:36px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:.86rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    footer a { color:#93c5fd; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <a class="brand" href="./"><img src="assets/iridispad-icon.png" alt="IridisPad Logo" />IridisPad</a>
+      <div class="nav-links">
+        <a href="./">Home</a>
+        <a href="fix-ps4-controller-bluetooth-windows-11.html">PS4 BT Fix</a>
+        <a href="ea-fc-26-multiplayer-controller-setup.html">EA FC 26 4P</a>
+        <a href="https://github.com/josephvibhu/iridispad">GitHub</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <h1>Use Your Phone as a PC Controller — Just Scan a QR Code (No App Install)</h1>
+      <p class="lead">Turn any Android or iPhone into a fullscreen, ultra-low-latency <strong>Xbox 360 or DualShock 4</strong> controller on Windows 10/11. Works with Steam, Epic Games, EA FC 26, Rocket League, and local couch co-op — 100% free &amp; open-source with zero ads.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/josephvibhu/iridispad/releases/download/v1.5.2/IridisPad-Setup-v1.5.2-win-x64.exe">Download IridisPad v1.5.2 (Windows Installer)</a>
+        <a class="btn btn-secondary" href="https://github.com/josephvibhu/iridispad/releases/download/v1.5.2/IridisPad-Portable-win-x64.zip">Portable ZIP</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3-Step Setup (Under 30 Seconds)</h2>
+      <ol>
+        <li><strong>Launch IridisPad on Windows</strong> — your local Wi-Fi QR code &amp; 6-digit PIN appear immediately.</li>
+        <li><strong>Scan the QR code with your phone camera</strong> — opens a fullscreen landscape Xbox/PS4 gamepad PWA straight in Chrome or Safari (zero APK or Play Store download).</li>
+        <li><strong>Play immediately</strong> — IridisPad detects any physical PS4/Xbox controllers already connected and places your phone into the next open player slot (e.g. Player 3) automatically.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>IridisPad vs Monect PC Remote vs DroidJoy</h2>
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>IridisPad (MIT)</th><th>Monect PC Remote</th><th>DroidJoy</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Phone App Install Required</td><td class="ok">None (Scan QR in Browser)</td><td>Yes (Play Store / Ads)</td><td>Yes (Paid Pro for full)</td></tr>
+          <tr><td>Auto-Slots After Physical PS4s</td><td class="ok">Automatic (P1–P8)</td><td>Manual settings</td><td>Manual</td></tr>
+          <tr><td>~1ms Wired USB Mode</td><td class="ok">1-Click Official ADB</td><td>Manual USB setup</td><td>No</td></tr>
+          <tr><td>Dual-Motor Game Rumble</td><td class="ok">Yes (PWM Haptic Engine)</td><td>Basic</td><td>Basic</td></tr>
+          <tr><td>Background Tray RAM</td><td class="ok">~29 MB (0% GPU)</td><td>Heavy background service</td><td>Medium</td></tr>
+          <tr><td>Price &amp; Ads</td><td class="ok">100% Free, Zero Ads</td><td>Freemium + Ads</td><td>Paid Pro</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      <span><strong>IridisPad v1.5.2</strong> — Open-Source MIT License</span>
+      <span><a href="./">Home</a> · <a href="fix-ps4-controller-bluetooth-windows-11.html">Fix PS4 BT on Win11</a> · <a href="ea-fc-26-multiplayer-controller-setup.html">EA FC 26 Guide</a> · <a href="https://github.com/josephvibhu/iridispad/discussions">Feedback</a></span>
+    </footer>
+  </div>
+</body>
+</html>

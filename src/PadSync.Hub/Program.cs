@@ -347,6 +347,18 @@ internal static class Program
             return Results.Ok();
         });
 
+        app.MapPost("/api/slots/{slotId}/power-off", (string slotId) =>
+        {
+            bool ok = orchestrator.PowerOffSlot(slotId);
+            return Results.Ok(new { poweredOff = ok });
+        });
+
+        app.MapPost("/api/bluetooth/power-off-all", () =>
+        {
+            int count = orchestrator.PowerOffAllWirelessDs4();
+            return Results.Ok(new { count });
+        });
+
         app.MapPost("/api/bluetooth/refresh", () =>
         {
             orchestrator.RefreshBluetoothList();
@@ -366,11 +378,20 @@ internal static class Program
                 purgeStaleFirst: true,
                 liveHidBtCount: orchestrator.LiveBluetoothDs4Count,
                 forceForgetGhosts: true,
+                liveHidBtMacs: orchestrator.LiveBluetoothDs4Macs,
+                checkHidMounted: orchestrator.CheckBtHidMounted,
+                scanSeconds: 25,
                 ct: ct);
             orchestrator.RefreshBluetoothList();
-            await Task.Delay(600, ct);
-            orchestrator.RefreshHardwareAndSync();
+            await Task.Delay(500, ct);
+            orchestrator.RefreshHardwareAndSync(forceHidScan: true);
             return Results.Ok(new { pairedCount, summary });
+        });
+
+        app.MapPost("/api/bluetooth/scan-stop", () =>
+        {
+            btService.StopScanMode();
+            return Results.Ok();
         });
 
         app.MapPost("/api/bluetooth/forget", async (MacReq req) =>

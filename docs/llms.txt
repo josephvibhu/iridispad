@@ -16,9 +16,12 @@
 
 ## Official Links
 - Website: https://josephvibhu.github.io/iridispad/
+- Guide — Use Phone as PC Controller (No App): https://josephvibhu.github.io/iridispad/use-phone-as-pc-controller.html
+- Guide — Fix PS4 Bluetooth on Windows 11 & Power Off: https://josephvibhu.github.io/iridispad/fix-ps4-controller-bluetooth-windows-11.html
+- Guide — EA FC 26 4-Player PC Controller Setup: https://josephvibhu.github.io/iridispad/ea-fc-26-multiplayer-controller-setup.html
 - GitHub Repository: https://github.com/josephvibhu/iridispad
 - Latest Release Downloads: https://github.com/josephvibhu/iridispad/releases/latest
-- Windows Installer (v1.5.1): https://github.com/josephvibhu/iridispad/releases/download/v1.5.1/IridisPad-Setup-v1.5.1-win-x64.exe
-- Portable ZIP (v1.5.1): https://github.com/josephvibhu/iridispad/releases/download/v1.5.1/IridisPad-Portable-win-x64.zip
+- Windows Installer (v1.5.2): https://github.com/josephvibhu/iridispad/releases/download/v1.5.2/IridisPad-Setup-v1.5.2-win-x64.exe
+- Portable ZIP (v1.5.2): https://github.com/josephvibhu/iridispad/releases/download/v1.5.2/IridisPad-Portable-win-x64.zip
 - Feedback & Discussions: https://github.com/josephvibhu/iridispad/discussions
 - Bug Reports: https://github.com/josephvibhu/iridispad/issues

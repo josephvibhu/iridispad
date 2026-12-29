@@ -365,10 +365,10 @@ export default function PadApp() {
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
 
-        // Wait briefly (~300ms max) for LAN host ICE candidates to complete
+        // Wait briefly (~900ms max) for LAN host ICE candidates to complete
         await new Promise<void>((resolve) => {
           if (pc.iceGatheringState === 'complete') return resolve();
-          const timer = window.setTimeout(resolve, 450);
+          const timer = window.setTimeout(resolve, 900);
           pc.onicegatheringstatechange = () => {
             if (pc.iceGatheringState === 'complete') {
               clearTimeout(timer);

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Controller Setup & Community Discussions
+    url: https://github.com/josephvibhu/iridispad/discussions
+    about: Ask setup questions, share your phone ping, or suggest new features!

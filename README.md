@@ -20,9 +20,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/josephvibhu/iridispad/releases/download/v1.5.1/IridisPad-Setup-v1.5.1-win-x64.exe"><strong>⬇ Download Windows Installer (v1.5.1)</strong></a>
+  <a href="https://github.com/josephvibhu/iridispad/releases/download/v1.5.2/IridisPad-Setup-v1.5.2-win-x64.exe"><strong>⬇ Download Windows Installer (v1.5.2)</strong></a>
   &nbsp;•&nbsp;
-  <a href="https://github.com/josephvibhu/iridispad/releases/download/v1.5.1/IridisPad-Portable-win-x64.zip"><strong>⬇ Portable ZIP</strong></a>
+  <a href="https://github.com/josephvibhu/iridispad/releases/download/v1.5.2/IridisPad-Portable-win-x64.zip"><strong>⬇ Portable ZIP</strong></a>
   &nbsp;•&nbsp;
   <a href="https://josephvibhu.github.io/iridispad/"><strong>🌐 Landing Page &amp; FAQ</strong></a>
   &nbsp;•&nbsp;
@@ -79,7 +79,7 @@ Need an extra controller for **EA Sports FC 26**, **Steam**, **Epic Games**, or 
 
 > **Prerequisite:** Install **[ViGEmBus](https://github.com/nefarius/ViGEmBus/releases)** once on Windows to enable virtual Xbox 360 / DualShock 4 mobile controllers. *(Already installed if you've used DS4Windows or PC Remote.)*
 
-1. Download **[`IridisPad-Setup-v1.5.1-win-x64.exe`](https://github.com/josephvibhu/iridispad/releases/download/v1.5.1/IridisPad-Setup-v1.5.1-win-x64.exe)** (or unzip **[`IridisPad-Portable-win-x64.zip`](https://github.com/josephvibhu/iridispad/releases/download/v1.5.1/IridisPad-Portable-win-x64.zip)**).
+1. Download **[`IridisPad-Setup-v1.5.2-win-x64.exe`](https://github.com/josephvibhu/iridispad/releases/download/v1.5.2/IridisPad-Setup-v1.5.2-win-x64.exe)** (or unzip **[`IridisPad-Portable-win-x64.zip`](https://github.com/josephvibhu/iridispad/releases/download/v1.5.2/IridisPad-Portable-win-x64.zip)**).
 2. Run **`IridisPad.exe`** (optional CLI flags: `--tray` for silent 0%-GPU boot, `--headless` for server-only mode).
 3. **Scan the QR code** on your phone (same Wi-Fi) — or hold `SHARE + PS` on any PS4 controller to auto-pair.
 4. Close the window (`X`) into the System Tray before launching your game.

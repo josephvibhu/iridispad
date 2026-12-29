@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fix PS4 Controller Not Reconnecting on Windows 11 Bluetooth &amp; 1-Click Power Off | IridisPad</title>
+  <meta name="description" content="Fix DualShock 4 Bluetooth 'Ghost Connected' on Windows 11 without manually forgetting the device every time. Plus 1-click Power Off wireless PS4 controllers, calibrated lightbars, and accurate wireless battery %." />
+  <link rel="canonical" href="https://josephvibhu.github.io/iridispad/fix-ps4-controller-bluetooth-windows-11.html" />
+  <meta property="og:title" content="Fix PS4 Controller Bluetooth 'Ghost Connected' on Windows 11 — IridisPad" />
+  <meta property="og:description" content="Bind Windows 11 Bluetooth HID cleanly without opening Settings, power off PS4 controllers in 1 click, get real wireless battery %, and fix pink-red lightbars." />
+  <meta property="og:image" content="https://josephvibhu.github.io/iridispad/assets/og-card.png" />
+  <meta property="og:url" content="https://josephvibhu.github.io/iridispad/fix-ps4-controller-bluetooth-windows-11.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="assets/iridispad-icon.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why does my PS4 controller say Connected on Windows 11 Bluetooth but not work in games?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Windows 11 frequently caches a stale Bluetooth link key or fails to bind the Classic HID service (HumanInterfaceDeviceServiceClass_UUID / hidbth.sys), leaving a 'Ghost Connected' stub with no gamepad. IridisPad's Scan & Pair clears the ghost cache and explicitly binds the HID driver on the Bluetooth radio handle." }
+      },
+      {
+        "@type": "Question",
+        "name": "How can I turn off a wireless PS4 controller on PC without holding the PS button for 10 seconds?",
+        "acceptedAnswer": { "@type": "Answer", "text": "IridisPad includes a per-controller Power Off button (and Power Off All Wireless) using Windows IOCTL_BTH_DISCONNECT_DEVICE (0x41000C). It powers off the DualShock 4 in under 0.5 seconds while keeping its Bluetooth pairing intact." }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#0E1018; --card:#141826; --border:rgba(148,163,184,.18); --text:#F1F5F9; --muted:#94A3B8; --accent:#2F7BFF; --green:#3DDC84; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+    .wrap { max-width:920px; margin:0 auto; padding:28px 20px 64px; }
+    .nav { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:28px; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-weight:800; font-size:1.05rem; }
+    .brand img { width:30px; height:30px; border-radius:7px; }
+    .nav-links { display:flex; gap:14px; font-size:.9rem; flex-wrap:wrap; }
+    .nav-links a { color:var(--muted); text-decoration:none; }
+    .nav-links a:hover { color:#fff; }
+    .hero { background:linear-gradient(145deg,#151a2e,#101422); border:1px solid var(--border); border-radius:18px; padding:32px; margin-bottom:24px; }
+    h1 { font-size:clamp(1.7rem,3.6vw,2.4rem); line-height:1.2; margin:0 0 14px; }
+    .lead { color:#cbd5e1; font-size:1.05rem; margin:0 0 22px; }
+    .cta-row { display:flex; gap:12px; flex-wrap:wrap; }
+    .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 20px; border-radius:10px; font-weight:700; text-decoration:none; font-size:.95rem; }
+    .btn-primary { background:var(--accent); color:#fff; }
+    .btn-secondary { background:rgba(255,255,255,.06); color:#fff; border:1px solid var(--border); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:18px; }
+    h2 { margin:0 0 12px; font-size:1.28rem; }
+    ul { padding-left:20px; }
+    li { margin-bottom:8px; }
+    footer { margin-top:36px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:.86rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    footer a { color:#93c5fd; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <a class="brand" href="./"><img src="assets/iridispad-icon.png" alt="IridisPad Logo" />IridisPad</a>
+      <div class="nav-links">
+        <a href="./">Home</a>
+        <a href="use-phone-as-pc-controller.html">Phone Gamepad</a>
+        <a href="ea-fc-26-multiplayer-controller-setup.html">EA FC 26 4P</a>
+        <a href="https://github.com/josephvibhu/iridispad">GitHub</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <h1>Fix PS4 Controller Bluetooth Won't Reconnect on Windows 11 (No More Forgetting Devices)</h1>
+      <p class="lead">Tired of opening Windows Bluetooth Settings to remove "Wireless Controller" every time your DualShock 4 blinks and disconnects? <strong>IridisPad</strong> repairs ghost Bluetooth records, binds the Windows 11 HID driver directly, and lets you power off wireless PS4 controllers in 1 click.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/josephvibhu/iridispad/releases/download/v1.5.2/IridisPad-Setup-v1.5.2-win-x64.exe">Download IridisPad v1.5.2 (Free)</a>
+        <a class="btn btn-secondary" href="https://github.com/josephvibhu/iridispad">View Source on GitHub</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Every Windows 11 PS4 Bluetooth Headache — Solved</h2>
+      <ul>
+        <li><strong>Explicit Scan &amp; Pair Mode</strong>: Clears ghost "Connected" PS4 records and binds <code>HumanInterfaceDeviceServiceClass_UUID</code> directly on the Bluetooth radio handle so your pad mounts as a live gamepad in ~2 seconds.</li>
+        <li><strong>1-Click Wireless Power Off</strong>: Shut off any (or all) wireless PS4 controllers straight from the dashboard using <code>IOCTL_BTH_DISCONNECT_DEVICE</code> — turns off in &lt;0.5s while preserving pairing so tapping PS later snaps right back in.</li>
+        <li><strong>Unique Controller Usernames by Hardware MAC</strong>: Automatically remembers every PS4 by MAC across both Bluetooth and USB (e.g., <em>ShadowRaptor</em>, <em>MagmaBison</em>) and deduplicates if you plug a wireless pad into USB to charge.</li>
+        <li><strong>Real Wireless Battery % &amp; Calibrated Lightbars</strong>: Uses Feature Report <code>0x05</code> for accurate Sony wireless battery curves and gamma-calibrated RGB so red looks pure red (never pink).</li>
+        <li><strong>3–4 Bluetooth PS4 Anti-Lag</strong>: Automatically throttles Bluetooth poll interval to 8ms (125Hz) when 3+ wireless pads share one adapter to eliminate Bluetooth audio/input stutter.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span><strong>IridisPad v1.5.2</strong> — Open-Source MIT License</span>
+      <span><a href="./">Home</a> · <a href="use-phone-as-pc-controller.html">Phone as PC Controller</a> · <a href="ea-fc-26-multiplayer-controller-setup.html">EA FC 26 Guide</a> · <a href="https://github.com/josephvibhu/iridispad/issues/new/choose">Report Bug</a></span>
+    </footer>
+  </div>
+</body>
+</html>

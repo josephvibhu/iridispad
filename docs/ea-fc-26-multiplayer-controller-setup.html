@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EA Sports FC 26 4-Player PC Controller Setup (PS4 + Mobile Phone Mix, Zero Lag) | IridisPad</title>
+  <meta name="description" content="Play 4-player EA FC 26 on PC mixing PS4 controllers (Bluetooth/USB) and Android/iPhone mobile controllers without Steam Input lag, double inputs, or mid-match player slot swapping." />
+  <link rel="canonical" href="https://josephvibhu.github.io/iridispad/ea-fc-26-multiplayer-controller-setup.html" />
+  <meta property="og:title" content="EA FC 26 4-Player PC Controller Setup (PS4 + Phone Gamepad) — IridisPad" />
+  <meta property="og:description" content="Persistent pre-plugged ViGEmBus slots for EA FC 26, sticky MAC slot memory so P1/P2 never swap mid-match, and ~29 MB tray RAM with Zero-Lag Game Mode." />
+  <meta property="og:image" content="https://josephvibhu.github.io/iridispad/assets/og-card.png" />
+  <meta property="og:url" content="https://josephvibhu.github.io/iridispad/ea-fc-26-multiplayer-controller-setup.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="assets/iridispad-icon.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why doesn't EA FC 26 detect my mobile controller if I connect my phone after launching the game?",
+        "acceptedAnswer": { "@type": "Answer", "text": "EA FC 26 enumerates XInput controllers during startup. IridisPad pre-plugs persistent ViGEmBus Xbox 360 virtual slots BEFORE you launch FC 26 so phones can scan the QR code and join or reconnect anytime without restarting the match." }
+      },
+      {
+        "@type": "Question",
+        "name": "Does IridisPad work with EA FC 26 AntiCheat and without Steam Input?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Physical PS4 controllers pass through natively to EA FC 26 with zero double-input emulation, while mobile phones use standard ViGEmBus Xbox 360 virtual controllers." }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#0E1018; --card:#141826; --border:rgba(148,163,184,.18); --text:#F1F5F9; --muted:#94A3B8; --accent:#2F7BFF; --green:#3DDC84; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+    .wrap { max-width:920px; margin:0 auto; padding:28px 20px 64px; }
+    .nav { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:28px; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-weight:800; font-size:1.05rem; }
+    .brand img { width:30px; height:30px; border-radius:7px; }
+    .nav-links { display:flex; gap:14px; font-size:.9rem; flex-wrap:wrap; }
+    .nav-links a { color:var(--muted); text-decoration:none; }
+    .nav-links a:hover { color:#fff; }
+    .hero { background:linear-gradient(145deg,#151a2e,#101422); border:1px solid var(--border); border-radius:18px; padding:32px; margin-bottom:24px; }
+    h1 { font-size:clamp(1.7rem,3.6vw,2.4rem); line-height:1.2; margin:0 0 14px; }
+    .lead { color:#cbd5e1; font-size:1.05rem; margin:0 0 22px; }
+    .cta-row { display:flex; gap:12px; flex-wrap:wrap; }
+    .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 20px; border-radius:10px; font-weight:700; text-decoration:none; font-size:.95rem; }
+    .btn-primary { background:var(--accent); color:#fff; }
+    .btn-secondary { background:rgba(255,255,255,.06); color:#fff; border:1px solid var(--border); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:18px; }
+    h2 { margin:0 0 12px; font-size:1.28rem; }
+    ul { padding-left:20px; }
+    li { margin-bottom:8px; }
+    footer { margin-top:36px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:.86rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    footer a { color:#93c5fd; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <a class="brand" href="./"><img src="assets/iridispad-icon.png" alt="IridisPad Logo" />IridisPad</a>
+      <div class="nav-links">
+        <a href="./">Home</a>
+        <a href="use-phone-as-pc-controller.html">Phone Gamepad</a>
+        <a href="fix-ps4-controller-bluetooth-windows-11.html">PS4 BT Fix</a>
+        <a href="https://github.com/josephvibhu/iridispad">GitHub</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <h1>EA Sports FC 26 4-Player PC Controller Setup (PS4 + Phone Mix, Zero Lag)</h1>
+      <p class="lead">Built specifically for couch multiplayer in <strong>EA FC 26</strong>: mix 2 wireless PS4 controllers, 1 wired PS4, and 1–2 phones without Steam Input lag, double inputs, or mid-match controller slot swaps.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/josephvibhu/iridispad/releases/download/v1.5.2/IridisPad-Setup-v1.5.2-win-x64.exe">Download IridisPad v1.5.2</a>
+        <a class="btn btn-secondary" href="https://github.com/josephvibhu/iridispad">GitHub Repository</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Why Standard Setups Lag or Break in EA FC 26 — And How IridisPad Fixes Them</h2>
+      <ul>
+        <li><strong>Pre-Plugged Persistent Mobile Slots</strong>: Reserves virtual Xbox 360 ViGEmBus slots <em>before</em> you boot FC 26, so scanning the QR code on a phone works instantly even if someone joins or reconnects mid-match.</li>
+        <li><strong>Native PS4 Pass-Through (No Steam Input Required)</strong>: Leaves physical DualShock 4 controllers untouched so FC 26 sees native PlayStation prompts with zero double-input bugs.</li>
+        <li><strong>Sticky Hardware MAC Slot Memory</strong>: Each PS4 controller keeps its exact slot and lightbar color (P1 Blue, P2 Red, P3 Green, P4 Pink) — no more P1 and P2 swapping mid-match.</li>
+        <li><strong>Auto Zero-Lag Game Mode</strong>: Detects <code>FC26.exe</code> in &lt;0.2ms, freezes background HID/Bluetooth scans, switches .NET GC to <code>SustainedLowLatency</code>, and unloads WebView2 when minimized to the System Tray (~29 MB RAM, 0% GPU).</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span><strong>IridisPad v1.5.2</strong> — Open-Source MIT License</span>
+      <span><a href="./">Home</a> · <a href="use-phone-as-pc-controller.html">Phone as PC Controller</a> · <a href="fix-ps4-controller-bluetooth-windows-11.html">PS4 BT Fix</a> · <a href="https://github.com/josephvibhu/iridispad/discussions">Community</a></span>
+    </footer>
+  </div>
+</body>
+</html>

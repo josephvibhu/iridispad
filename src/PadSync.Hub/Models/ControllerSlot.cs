@@ -117,6 +117,9 @@ public sealed class SystemStatusDto
     public bool BluetoothRadioAvailable { get; init; }
     public bool AutoRepairWatcherEnabled { get; init; }
     public bool FastBlinkWatcherActive { get; init; }
+    public bool ScanModeActive { get; init; }
+    public int ScanSecondsRemaining { get; init; }
+    public string? ScanStatusMessage { get; init; }
     public bool AutoLightbarSyncEnabled { get; init; }
     public bool AutoProfileMode { get; init; }
     public bool AutoGameModeOnLaunch { get; init; }

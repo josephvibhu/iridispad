@@ -8,7 +8,7 @@ public sealed class PersistedConfig
     public string ActiveProfileId { get; set; } = "custom-2bt-1usb-1mob";
     public bool AutoProfileMode { get; set; } = true;
     public bool AutoGameModeOnLaunch { get; set; } = true;
-    public bool AutoRepairWatcherEnabled { get; set; } = true;
+    public bool AutoRepairWatcherEnabled { get; set; } = false; // Explicit Scan Mode only — never auto-pairs behind your back!
     public bool AutoLightbarSyncEnabled { get; set; } = true;
     public bool GameModeEnabled { get; set; } = false;
     public bool ZeroOutputBtMode { get; set; } = false;
@@ -20,6 +20,7 @@ public sealed class PersistedConfig
     public string? SavedSessionPin { get; set; }
     public Dictionary<string, string> CustomSlotColors { get; set; } = new();
     public Dictionary<string, string> DeviceNicknames { get; set; } = new();
+    public Dictionary<string, string> MacUsernames { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public List<GameProfile> Profiles { get; set; } = GameProfile.CreateDefaults();
 }
 
@@ -62,6 +63,9 @@ public sealed class ProfileStoreService
                 var cfg = JsonSerializer.Deserialize<PersistedConfig>(json, _jsonOpts);
                 if (cfg is not null)
                 {
+                    cfg.MacUsernames ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    // Force explicit Scan Mode only (no always-on background BT auto-pairing)
+                    cfg.AutoRepairWatcherEnabled = false;
                     // Upgrade older profile list cleanly to include custom 2BT+1USB+1Mobile FC 26 setup
                     if (cfg.Profiles is null ||
                         !cfg.Profiles.Any(p => p.Id == "custom-2bt-1usb-1mob") ||
@@ -78,6 +82,27 @@ public sealed class ProfileStoreService
         catch { }
 
         return new PersistedConfig();
+    }
+
+    public string GetOrCreateMacUsername(string macAddress)
+    {
+        string? norm = ControllerIdentity.NormalizeMac(macAddress);
+        if (norm is null) return "Wireless Controller";
+
+        lock (_lock)
+        {
+            if (Config.MacUsernames.TryGetValue(norm, out var existing) && !string.IsNullOrWhiteSpace(existing))
+                return existing;
+
+            string generated = ControllerIdentity.GenerateGamerTag(norm);
+            // Guarantee uniqueness across all remembered controllers on this PC
+            if (Config.MacUsernames.Values.Any(v => v.Equals(generated, StringComparison.OrdinalIgnoreCase)))
+                generated = $"{generated}-{norm[^2..]}";
+
+            Config.MacUsernames[norm] = generated;
+            Save();
+            return generated;
+        }
     }
 
     public void Save()
