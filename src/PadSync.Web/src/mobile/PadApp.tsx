@@ -33,6 +33,14 @@ function isRunningInstalledApp(): boolean {
   );
 }
 
+function isIosDevice(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return (
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+}
+
 export default function PadApp() {
   const params = new URLSearchParams(window.location.search);
   const urlPin = params.get('pin');
@@ -82,8 +90,9 @@ export default function PadApp() {
   const [showSettings, setShowSettings] = useState(false);
 
   const [isFullscreen, setIsFullscreen] = useState<boolean>(
-    () => Boolean(document.fullscreenElement) || isRunningInstalledApp()
+    () => Boolean(document.fullscreenElement) || isRunningInstalledApp() || isIosDevice()
   );
+  const [shareFeedback, setShareFeedback] = useState<string | null>(null);
   const [dismissedFsOverlay, setDismissedFsOverlay] = useState<boolean>(false);
   const [installPromptEvent, setInstallPromptEvent] = useState<any>(null);
 
@@ -936,12 +945,88 @@ export default function PadApp() {
             className="connect-btn"
             disabled={connecting}
             onClick={() => {
-              enterFullscreenLandscape();
+              if (!isIosDevice()) enterFullscreenLandscape();
               connectToHub(pin, deviceName, skin);
             }}
           >
-            {connecting ? 'Connecting...' : 'Connect & Enter Fullscreen Gamepad'}
+            {connecting
+              ? 'Connecting...'
+              : isIosDevice()
+                ? 'Connect & Open Gamepad'
+                : 'Connect & Enter Fullscreen Gamepad'}
           </button>
+
+          {isIosDevice() && !isRunningInstalledApp() && (
+            <div
+              style={{
+                fontSize: '0.74rem',
+                color: '#bae6fd',
+                background: 'rgba(56, 189, 248, 0.1)',
+                border: '1px solid rgba(56, 189, 248, 0.28)',
+                borderRadius: 10,
+                padding: '8px 10px',
+                lineHeight: 1.45,
+              }}
+            >
+              <strong>iPhone Fullscreen Tip:</strong> Tap Safari&apos;s <strong>Share</strong> icon &rarr;{' '}
+              <strong>Add to Home Screen</strong> to hide the address bar and lock true edge-to-edge landscape!
+            </div>
+          )}
+
+          {/* Subtle Couch-Party Word-of-Mouth Footer (hidden during fullscreen play) */}
+          <div
+            style={{
+              marginTop: 6,
+              paddingTop: 10,
+              borderTop: '1px solid rgba(148, 163, 184, 0.16)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+              fontSize: '0.72rem',
+              color: '#94a3b8',
+            }}
+          >
+            <a
+              href="https://josephvibhu.github.io/iridispad/"
+              target="_blank"
+              rel="noreferrer"
+              style={{ color: '#93c5fd', textDecoration: 'none', fontWeight: 600 }}
+            >
+              Powered by IridisPad • Free Open-Source
+            </a>
+            <button
+              type="button"
+              onClick={async () => {
+                const url = 'https://josephvibhu.github.io/iridispad/';
+                try {
+                  if (navigator.share) {
+                    await navigator.share({
+                      title: 'IridisPad — Turn Any Phone Into a PC Gamepad via QR',
+                      text: 'Play PC couch co-op using your phone browser — zero app install, free & open-source!',
+                      url,
+                    });
+                    return;
+                  }
+                  await navigator.clipboard.writeText(url);
+                  setShareFeedback('Link copied!');
+                  setTimeout(() => setShareFeedback(null), 2000);
+                } catch {}
+              }}
+              style={{
+                background: 'rgba(255, 255, 255, 0.06)',
+                color: '#e2e8f0',
+                border: '1px solid rgba(148, 163, 184, 0.25)',
+                borderRadius: 999,
+                padding: '3px 10px',
+                fontSize: '0.7rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              {shareFeedback ?? 'Share'}
+            </button>
+          </div>
         </div>
       </div>
     );

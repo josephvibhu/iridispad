@@ -76,6 +76,7 @@ public sealed class ControllerSlotDto
     public ControllerKind Kind { get; init; }
     public ConnectionTransport Transport { get; set; }
     public bool IsConnected { get; set; } = true;
+    public bool IsDualSense { get; set; }
     public bool IsClone { get; set; }
     public bool CloneCompatMode { get; set; }
     public int? BatteryPercent { get; set; }

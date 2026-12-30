@@ -2,6 +2,13 @@
 
 All notable changes to **IridisPad** are documented here.
 
+## [1.6.0] — PS5 DualSense Support, iOS Safari Polish & Free Online Gamepad Tester
+- **PS5 DualSense & DualSense Edge Support**: Native USB (`0x02`) & Bluetooth (`0x31` with CRC-32) lightbar RGB, Player Indicator LEDs (1–4), battery `%` reporting, USB Feature Report `0x09` hardware MAC extraction + deduplication, Scan & Pair, and 1-click wireless Power Off.
+- **First-Class iOS / iPhone Safari Polish**: Auto WebAudio micro-click tactile fallback where iOS Safari blocks `navigator.vibrate`, clean iPhone Add-to-Home-Screen fullscreen guide, and no stuck fullscreen overlay on Safari.
+- **Couch-Party Share Loop**: Subtle non-intrusive share footer on the mobile connect screen (hidden during gameplay).
+- **Standalone Online Gamepad Tester**: Free browser Stick-Drift, Circularity Error `%`, Polling Rate (`Hz`), Trigger & Vibration diagnostic live at https://josephvibhu.github.io/iridispad/gamepad-tester.html.
+- **Package Managers**: Official Scoop bucket (`scoop bucket add iridispad https://github.com/josephvibhu/scoop-iridispad && scoop install iridispad/iridispad`) and `winget` manifest submission.
+
 ## [1.5.2] — Explicit Scan Mode, Win11 HID Binder, MAC Gamer-Tags & Wireless Power Off
 - **Explicit Scan Mode Only**: Removed always-on background Bluetooth auto-pairing so new controllers can *only* pair when you click **Start Scan & Pair PS4** (cancelable anytime with **Stop Scan**).
 - **Windows 11 HID Driver Binder**: Fixes the Windows 11 `(Ghost Connected)` pairing stub by binding `HumanInterfaceDeviceServiceClass_UUID` on the real local Bluetooth radio handle (`hRadio` + `BluetoothGetDeviceInfo` + `DISABLE → ENABLE` kick when needed).

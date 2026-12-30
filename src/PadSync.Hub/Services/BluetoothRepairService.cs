@@ -1106,7 +1106,9 @@ public sealed class BluetoothRepairService : IDisposable
 
         if (name.Contains("Wireless Controller", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("DualShock", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("DualSense", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("PS4", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("PS5", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("P4-", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("Gamepad", StringComparison.OrdinalIgnoreCase))
         {

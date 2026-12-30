@@ -16,12 +16,14 @@
 
 ## Official Links
 - Website: https://josephvibhu.github.io/iridispad/
+- Free Online Gamepad / Stick-Drift / Polling-Rate Tester: https://josephvibhu.github.io/iridispad/gamepad-tester.html
 - Guide — Use Phone as PC Controller (No App): https://josephvibhu.github.io/iridispad/use-phone-as-pc-controller.html
-- Guide — Fix PS4 Bluetooth on Windows 11 & Power Off: https://josephvibhu.github.io/iridispad/fix-ps4-controller-bluetooth-windows-11.html
+- Guide — Fix PS4/PS5 Bluetooth on Windows 11 & Power Off: https://josephvibhu.github.io/iridispad/fix-ps4-controller-bluetooth-windows-11.html
 - Guide — EA FC 26 4-Player PC Controller Setup: https://josephvibhu.github.io/iridispad/ea-fc-26-multiplayer-controller-setup.html
 - GitHub Repository: https://github.com/josephvibhu/iridispad
+- Scoop Bucket: https://github.com/josephvibhu/scoop-iridispad (`scoop bucket add iridispad https://github.com/josephvibhu/scoop-iridispad && scoop install iridispad/iridispad`)
 - Latest Release Downloads: https://github.com/josephvibhu/iridispad/releases/latest
-- Windows Installer (v1.5.2): https://github.com/josephvibhu/iridispad/releases/download/v1.5.2/IridisPad-Setup-v1.5.2-win-x64.exe
-- Portable ZIP (v1.5.2): https://github.com/josephvibhu/iridispad/releases/download/v1.5.2/IridisPad-Portable-win-x64.zip
+- Windows Installer (v1.6.0): https://github.com/josephvibhu/iridispad/releases/download/v1.6.0/IridisPad-Setup-v1.6.0-win-x64.exe
+- Portable ZIP (v1.6.0): https://github.com/josephvibhu/iridispad/releases/download/v1.6.0/IridisPad-Portable-win-x64.zip
 - Feedback & Discussions: https://github.com/josephvibhu/iridispad/discussions
 - Bug Reports: https://github.com/josephvibhu/iridispad/issues

@@ -9,6 +9,7 @@ export interface ControllerSlotDto {
   kind: ControllerKind;
   transport: ConnectionTransport;
   isConnected: boolean;
+  isDualSense: boolean;
   isClone: boolean;
   cloneCompatMode: boolean;
   batteryPercent: number | null;

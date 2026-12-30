@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Online Gamepad Tester — Stick Drift, Circularity &amp; Polling Rate (Hz) | IridisPad</title>
+  <meta name="description" content="Free online controller &amp; gamepad tester for PS4 DualShock 4, PS5 DualSense, Xbox, and Switch Pro. Test stick drift, circularity error %, live polling rate (Hz), analog triggers, and vibration directly in your browser." />
+  <link rel="canonical" href="https://josephvibhu.github.io/iridispad/gamepad-tester.html" />
+  <meta property="og:title" content="Free Online Gamepad Tester — Stick Drift, Circularity &amp; Polling Rate (Hz) | IridisPad" />
+  <meta property="og:description" content="Test PS4, PS5 DualSense, Xbox &amp; mobile controllers right in your browser: stick drift, circularity %, real-time Hz polling rate, analog L2/R2 triggers, and vibration." />
+  <meta property="og:image" content="https://josephvibhu.github.io/iridispad/assets/og-card.png" />
+  <meta property="og:url" content="https://josephvibhu.github.io/iridispad/gamepad-tester.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="assets/iridispad-icon.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "IridisPad Online Gamepad, Stick Drift & Polling Rate Tester",
+    "url": "https://josephvibhu.github.io/iridispad/gamepad-tester.html",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (Chrome, Edge, Firefox, Safari)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Zero-install browser gamepad tester measuring analog stick drift, circularity error percentage, live input polling rate (Hz), trigger travel, buttons, and dual-motor vibration."
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How do I test my PS4 or PS5 controller for stick drift?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Connect your controller via USB or Bluetooth, press any button to wake the browser Gamepad API, and leave both thumbsticks untouched. Any resting magnitude above 5-8% indicates mild stick drift." }
+      },
+      {
+        "@type": "Question",
+        "name": "What is a good controller circularity error percentage?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Rotate each thumbstick slowly around its outer rim for 2-3 full circles. Genuine Sony DualShock 4, DualSense, and Xbox Series controllers typically measure between 6% and 11% average error; Hall Effect sticks often score under 5%." }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#0E1018; --card:#141826; --panel:#101422; --border:rgba(148,163,184,.18); --text:#F1F5F9; --muted:#94A3B8; --accent:#2F7BFF; --green:#3DDC84; --amber:#FFC61A; --red:#FF3B5C; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+    .wrap { max-width:1060px; margin:0 auto; padding:24px 18px 64px; }
+    .nav { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:22px; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-weight:800; font-size:1.05rem; }
+    .brand img { width:30px; height:30px; border-radius:7px; }
+    .nav-links { display:flex; gap:14px; font-size:.9rem; flex-wrap:wrap; }
+    .nav-links a { color:var(--muted); text-decoration:none; }
+    .nav-links a:hover { color:#fff; }
+    h1 { font-size:clamp(1.55rem,3.4vw,2.2rem); margin:0 0 8px; }
+    .sub { color:var(--muted); margin:0 0 20px; font-size:.96rem; }
+    .toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:18px; }
+    select, .btn { background:#1c2338; color:#fff; border:1px solid var(--border); border-radius:9px; padding:8px 14px; font-size:.88rem; font-weight:600; cursor:pointer; }
+    .btn-primary { background:var(--accent); border-color:transparent; }
+    .btn-primary:hover { filter:brightness(1.1); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:16px; margin-bottom:18px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; }
+    .card h2 { font-size:1.02rem; margin:0 0 12px; display:flex; align-items:center; justify-content:space-between; }
+    .stick-wrap { display:flex; flex-direction:column; align-items:center; gap:10px; }
+    svg.stick { width:210px; height:210px; background:var(--panel); border-radius:50%; border:1px solid var(--border); }
+    .metrics { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; width:100%; font-size:.8rem; }
+    .metric { background:var(--panel); border:1px solid var(--border); border-radius:9px; padding:8px 10px; }
+    .metric span { display:block; color:var(--muted); font-size:.72rem; }
+    .metric strong { font-size:.98rem; }
+    .triggers { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+    .bar-bg { height:12px; background:var(--panel); border-radius:999px; overflow:hidden; border:1px solid var(--border); margin-top:4px; }
+    .bar-fill { height:100%; width:0%; background:linear-gradient(90deg,#2F7BFF,#12C7D6); transition:width 30ms linear; }
+    .btn-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(74px,1fr)); gap:7px; }
+    .pad-btn { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:8px 6px; text-align:center; font-size:.76rem; color:var(--muted); font-weight:700; transition:all 40ms; }
+    .pad-btn.active { background:var(--accent); color:#fff; border-color:#7bb0ff; box-shadow:0 0 14px rgba(47,123,255,.45); }
+    .cta-box { background:linear-gradient(135deg,rgba(47,123,255,.14),rgba(123,92,255,.14)); border:1px solid rgba(47,123,255,.35); border-radius:16px; padding:22px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-top:22px; }
+    .cta-box h3 { margin:0 0 4px; font-size:1.12rem; }
+    .cta-box p { margin:0; color:#cbd5e1; font-size:.9rem; max-width:620px; }
+    .cta-box a { text-decoration:none; }
+    .empty { text-align:center; padding:34px 16px; color:var(--muted); background:var(--card); border:1px dashed var(--border); border-radius:14px; margin-bottom:18px; }
+    footer { margin-top:34px; padding-top:16px; border-top:1px solid var(--border); color:var(--muted); font-size:.85rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    footer a { color:#93c5fd; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <a class="brand" href="./"><img src="assets/iridispad-icon.png" alt="IridisPad Logo" />IridisPad</a>
+      <div class="nav-links">
+        <a href="./">Home</a>
+        <a href="use-phone-as-pc-controller.html">Phone Gamepad</a>
+        <a href="fix-ps4-controller-bluetooth-windows-11.html">PS4/PS5 BT Fix</a>
+        <a href="ea-fc-26-multiplayer-controller-setup.html">EA FC 26 4P</a>
+        <a href="https://github.com/josephvibhu/iridispad">GitHub</a>
+      </div>
+    </nav>
+
+    <h1>Online Gamepad Tester — Stick Drift, Circularity &amp; Polling Rate (Hz)</h1>
+    <p class="sub">Zero-install browser diagnostic for <strong>PS4 DualShock 4, PS5 DualSense, Xbox, Switch Pro</strong> &amp; mobile controllers. Press any button on your controller to start.</p>
+
+    <div class="toolbar">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <label for="pad-select" style="font-size:.85rem;color:var(--muted);">Controller:</label>
+        <select id="pad-select"><option value="">Waiting for controller input...</option></select>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="btn-reset">Reset Drift &amp; Circularity</button>
+        <button class="btn btn-primary" id="btn-rumble">Test Vibration</button>
+      </div>
+    </div>
+
+    <div id="empty-banner" class="empty">
+      <strong style="color:#fff;font-size:1.05rem;">Connect a controller and press any button</strong>
+      <p style="margin:6px 0 0;">Browsers require one button press to wake the Gamepad API. Works over USB or Bluetooth.</p>
+    </div>
+
+    <div id="tester-ui" style="display:none;">
+      <div class="grid">
+        <div class="card">
+          <h2>Left Stick (L3) <span id="ls-drift-badge" style="font-size:.78rem;color:var(--green);">Center OK</span></h2>
+          <div class="stick-wrap">
+            <svg class="stick" viewBox="-110 -110 220 220">
+              <circle cx="0" cy="0" r="95" fill="none" stroke="rgba(148,163,184,.25)" stroke-dasharray="4 4" />
+              <line x1="-100" y1="0" x2="100" y2="0" stroke="rgba(148,163,184,.18)" />
+              <line x1="0" y1="-100" x2="0" y2="100" stroke="rgba(148,163,184,.18)" />
+              <g id="ls-trail"></g>
+              <circle id="ls-dot" cx="0" cy="0" r="9" fill="#2F7BFF" stroke="#fff" stroke-width="2" />
+            </svg>
+            <div class="metrics">
+              <div class="metric"><span>X / Y Axis</span><strong id="ls-xy">0.000 / 0.000</strong></div>
+              <div class="metric"><span>Circularity Avg Error</span><strong id="ls-circ">--</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Right Stick (R3) <span id="rs-drift-badge" style="font-size:.78rem;color:var(--green);">Center OK</span></h2>
+          <div class="stick-wrap">
+            <svg class="stick" viewBox="-110 -110 220 220">
+              <circle cx="0" cy="0" r="95" fill="none" stroke="rgba(148,163,184,.25)" stroke-dasharray="4 4" />
+              <line x1="-100" y1="0" x2="100" y2="0" stroke="rgba(148,163,184,.18)" />
+              <line x1="0" y1="-100" x2="0" y2="100" stroke="rgba(148,163,184,.18)" />
+              <g id="rs-trail"></g>
+              <circle id="rs-dot" cx="0" cy="0" r="9" fill="#12C7D6" stroke="#fff" stroke-width="2" />
+            </svg>
+            <div class="metrics">
+              <div class="metric"><span>X / Y Axis</span><strong id="rs-xy">0.000 / 0.000</strong></div>
+              <div class="metric"><span>Circularity Avg Error</span><strong id="rs-circ">--</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Polling Rate &amp; Triggers <span id="hz-badge" style="font-size:.78rem;color:var(--green);">-- Hz</span></h2>
+          <div class="metrics" style="margin-bottom:14px;">
+            <div class="metric"><span>Live Update Rate</span><strong id="hz-val">Move stick...</strong></div>
+            <div class="metric"><span>Avg Interval</span><strong id="ms-val">-- ms</strong></div>
+          </div>
+          <div class="triggers">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:.78rem;"><span>L2 / LT</span><strong id="lt-val">0%</strong></div>
+              <div class="bar-bg"><div class="bar-fill" id="lt-bar"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:.78rem;"><span>R2 / RT</span><strong id="rt-val">0%</strong></div>
+              <div class="bar-bg"><div class="bar-fill" id="rt-bar"></div></div>
+            </div>
+          </div>
+          <div class="btn-grid" id="btn-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>Want 1-Click PS4/PS5 Bluetooth Repair, Wireless Power Off &amp; QR Phone Gamepads?</h3>
+        <p><strong>IridisPad v1.6.0</strong> is a free, MIT open-source Windows 10/11 utility (~29 MB tray RAM) that fixes Windows 11 PS4/PS5 Bluetooth ghost connections, syncs RGB lightbars, and turns any Android or iPhone into a PC controller via QR code.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn btn-primary" href="https://github.com/josephvibhu/iridispad/releases/latest">Download IridisPad (Free)</a>
+        <a class="btn" href="https://github.com/josephvibhu/iridispad">Star on GitHub</a>
+      </div>
+    </div>
+
+    <footer>
+      <span><strong>IridisPad</strong> — Free Online Gamepad Tester • Zero Telemetry</span>
+      <span><a href="./">Home</a> · <a href="use-phone-as-pc-controller.html">Phone as PC Controller</a> · <a href="fix-ps4-controller-bluetooth-windows-11.html">Fix PS4 BT on Win11</a> · <a href="ea-fc-26-multiplayer-controller-setup.html">EA FC 26 4P</a></span>
+    </footer>
+  </div>
+
+  <script>
+    const BUTTON_NAMES = ['A / ✕','B / ○','X / □','Y / △','LB / L1','RB / R1','LT / L2','RT / R2','Back / Share','Start / Opt','L3','R3','D-Up','D-Down','D-Left','D-Right','PS / Guide','Touchpad'];
+    const padSelect = document.getElementById('pad-select');
+    const emptyBanner = document.getElementById('empty-banner');
+    const testerUi = document.getElementById('tester-ui');
+    const btnGrid = document.getElementById('btn-grid');
+
+    let selectedIdx = null;
+    let lsBuckets = new Map();
+    let rsBuckets = new Map();
+    let lastTs = 0;
+    let deltas = [];
+
+    function resetStats() {
+      lsBuckets.clear();
+      rsBuckets.clear();
+      deltas = [];
+      lastTs = 0;
+      document.getElementById('ls-trail').innerHTML = '';
+      document.getElementById('rs-trail').innerHTML = '';
+      document.getElementById('ls-circ').textContent = '--';
+      document.getElementById('rs-circ').textContent = '--';
+      document.getElementById('hz-val').textContent = 'Move stick...';
+      document.getElementById('ms-val').textContent = '-- ms';
+    }
+
+    document.getElementById('btn-reset').addEventListener('click', resetStats);
+    document.getElementById('btn-rumble').addEventListener('click', () => {
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      const pad = selectedIdx !== null ? pads[selectedIdx] : null;
+      const act = pad && (pad.vibrationActuator || pad.hapticActuators?.[0]);
+      if (act && act.playEffect) {
+        act.playEffect('dual-rumble', { startDelay: 0, duration: 450, weakMagnitude: 0.7, strongMagnitude: 0.9 }).catch(() => {});
+      }
+    });
+
+    padSelect.addEventListener('change', () => {
+      selectedIdx = padSelect.value === '' ? null : Number(padSelect.value);
+      resetStats();
+    });
+
+    function refreshPadList() {
+      const pads = Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(Boolean);
+      const prev = padSelect.value;
+      padSelect.innerHTML = '';
+      if (pads.length === 0) {
+        padSelect.innerHTML = '<option value="">Waiting for controller input...</option>';
+        selectedIdx = null;
+        emptyBanner.style.display = 'block';
+        testerUi.style.display = 'none';
+        return;
+      }
+      pads.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = String(p.index);
+        opt.textContent = `[P${p.index + 1}] ${p.id}`;
+        padSelect.appendChild(opt);
+      });
+      if (prev !== '' && pads.some(p => String(p.index) === prev)) {
+        padSelect.value = prev;
+        selectedIdx = Number(prev);
+      } else {
+        selectedIdx = pads[0].index;
+        padSelect.value = String(selectedIdx);
+      }
+      emptyBanner.style.display = 'none';
+      testerUi.style.display = 'block';
+    }
+
+    function updateStick(prefix, x, y, buckets) {
+      const dot = document.getElementById(`${prefix}-dot`);
+      dot.setAttribute('cx', (x * 95).toFixed(1));
+      dot.setAttribute('cy', (y * 95).toFixed(1));
+      document.getElementById(`${prefix}-xy`).textContent = `${x.toFixed(3)} / ${y.toFixed(3)}`;
+
+      const mag = Math.hypot(x, y);
+      const badge = document.getElementById(`${prefix}-drift-badge`);
+      if (mag < 0.06) { badge.textContent = 'Center OK'; badge.style.color = '#3DDC84'; }
+      else if (mag < 0.14) { badge.textContent = `Drift ${(mag*100).toFixed(1)}%`; badge.style.color = '#FFC61A'; }
+      else { badge.textContent = `Active ${(mag*100).toFixed(0)}%`; badge.style.color = '#93c5fd'; }
+
+      if (mag >= 0.72) {
+        const deg = Math.floor(((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360 / 5) * 5;
+        const prevMax = buckets.get(deg) || 0;
+        if (mag > prevMax) {
+          buckets.set(deg, mag);
+          const trail = document.getElementById(`${prefix}-trail`);
+          const pt = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          pt.setAttribute('cx', (x * 95).toFixed(1));
+          pt.setAttribute('cy', (y * 95).toFixed(1));
+          pt.setAttribute('r', '2');
+          pt.setAttribute('fill', Math.abs(mag - 1) > 0.12 ? '#FFC61A' : '#3DDC84');
+          trail.appendChild(pt);
+          if (buckets.size >= 16) {
+            let errSum = 0;
+            buckets.forEach(v => { errSum += Math.abs(v - 1.0); });
+            const avgErr = (errSum / buckets.size) * 100;
+            document.getElementById(`${prefix}-circ`).textContent = `${avgErr.toFixed(1)}% (${buckets.size}/72)`;
+          }
+        }
+      }
+    }
+
+    function loop() {
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      const activeCount = Array.from(pads).filter(Boolean).length;
+      if ((activeCount > 0 && selectedIdx === null) || (activeCount === 0 && selectedIdx !== null)) {
+        refreshPadList();
+      }
+      const pad = selectedIdx !== null ? pads[selectedIdx] : null;
+      if (pad) {
+        if (pad.timestamp && pad.timestamp !== lastTs) {
+          if (lastTs > 0) {
+            const dt = pad.timestamp - lastTs;
+            if (dt > 0.4 && dt < 250) {
+              deltas.push(dt);
+              if (deltas.length > 60) deltas.shift();
+              const avgMs = deltas.reduce((a, b) => a + b, 0) / deltas.length;
+              const hz = Math.round(1000 / avgMs);
+              document.getElementById('hz-val').textContent = `${hz} Hz`;
+              document.getElementById('hz-badge').textContent = `${hz} Hz`;
+              document.getElementById('ms-val').textContent = `${avgMs.toFixed(2)} ms`;
+            }
+          }
+          lastTs = pad.timestamp;
+        }
+
+        updateStick('ls', pad.axes[0] || 0, pad.axes[1] || 0, lsBuckets);
+        updateStick('rs', pad.axes[2] || 0, pad.axes[3] || 0, rsBuckets);
+
+        const lt = pad.buttons[6] ? pad.buttons[6].value : 0;
+        const rt = pad.buttons[7] ? pad.buttons[7].value : 0;
+        document.getElementById('lt-val').textContent = `${Math.round(lt * 100)}%`;
+        document.getElementById('rt-val').textContent = `${Math.round(rt * 100)}%`;
+        document.getElementById('lt-bar').style.width = `${Math.round(lt * 100)}%`;
+        document.getElementById('rt-bar').style.width = `${Math.round(rt * 100)}%`;
+
+        if (btnGrid.children.length !== pad.buttons.length) {
+          btnGrid.innerHTML = '';
+          pad.buttons.forEach((_, i) => {
+            const d = document.createElement('div');
+            d.className = 'pad-btn';
+            d.textContent = BUTTON_NAMES[i] || `B${i}`;
+            btnGrid.appendChild(d);
+          });
+        }
+        pad.buttons.forEach((b, i) => {
+          const el = btnGrid.children[i];
+          if (el) el.classList.toggle('active', b.pressed || b.value > 0.2);
+        });
+      }
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('gamepadconnected', refreshPadList);
+    window.addEventListener('gamepaddisconnected', refreshPadList);
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

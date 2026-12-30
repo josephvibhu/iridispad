@@ -860,7 +860,11 @@ function SlotCard({
             {slot.kind === 'PhysicalDs4' && (
               <>
                 {slot.transport === 'Bluetooth' ? <Bluetooth size={12} /> : <Usb size={12} />}
-                <span>{slot.transport === 'Bluetooth' ? 'PS4 Bluetooth' : 'PS4 USB'}</span>
+                <span>
+                  {slot.isDualSense
+                    ? (slot.transport === 'Bluetooth' ? 'PS5 DualSense BT' : 'PS5 DualSense USB')
+                    : (slot.transport === 'Bluetooth' ? 'PS4 Bluetooth' : 'PS4 USB')}
+                </span>
                 {slot.bluetoothAddress && (
                   <span style={{ color: '#94a3b8', fontFamily: 'monospace', fontSize: '0.72rem' }}>
                     • {slot.bluetoothAddress.slice(-5)}

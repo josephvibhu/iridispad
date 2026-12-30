@@ -473,6 +473,8 @@ public sealed class SlotOrchestrator : IHostedService, IDisposable
 
         foreach (var (dev, color, lowBatt) in lightbarWrites)
         {
+            int slotNum;
+            lock (_stateLock) slotNum = _assignedSlotNumbers.GetValueOrDefault(dev.Id, 1);
             _ds4Hid.SetLightbarAndRumble(
                 dev.DevicePath,
                 color,
@@ -480,7 +482,8 @@ public sealed class SlotOrchestrator : IHostedService, IDisposable
                 largeRumble: 0,
                 flashOn: lowBatt ? (byte)40 : (byte)0,
                 flashOff: lowBatt ? (byte)40 : (byte)0,
-                btPollIntervalMs: pollMs);
+                btPollIntervalMs: pollMs,
+                slotNumber: slotNum);
         }
 
         if (changed)
@@ -1069,6 +1072,7 @@ public sealed class SlotOrchestrator : IHostedService, IDisposable
                     Kind = ControllerKind.PhysicalDs4,
                     Transport = dev.IsBluetooth ? ConnectionTransport.Bluetooth : ConnectionTransport.Usb,
                     IsConnected = true,
+                    IsDualSense = dev.IsDualSense,
                     IsClone = dev.IsClone,
                     CloneCompatMode = dev.CloneCompatMode,
                     BatteryPercent = dev.BatteryPercent,

@@ -17,6 +17,7 @@ public sealed class PhysicalDs4Device
     public int VendorId { get; init; }
     public int ProductId { get; init; }
     public bool IsBluetooth { get; init; }
+    public bool IsDualSense { get; init; }
     public bool IsClone { get; init; }
     public bool CloneCompatMode { get; set; }
     public int MaxOutputReportLength { get; init; }
@@ -39,6 +40,7 @@ public sealed class DualShock4HidService
 {
     private const int SonyVid = 0x054C;
     private static readonly HashSet<int> GenuineDs4Pids = [0x05C4, 0x09CC, 0x0BA0];
+    private static readonly HashSet<int> GenuineDualSensePids = [0x0CE6, 0x0DF2]; // PS5 DualSense & DualSense Edge
     private static readonly HashSet<int> KnownCloneDs4Vids = [0x0F0D, 0x0C12, 0x7545, 0x1532, 0x1F4F, 0x2563, 0x20D6, 0x146B];
     private static readonly TimeSpan BatteryPollInterval = TimeSpan.FromSeconds(20);
 
@@ -66,7 +68,8 @@ public sealed class DualShock4HidService
         byte LargeRumble,
         byte FlashOn,
         byte FlashOff,
-        byte BtPollIntervalMs);
+        byte BtPollIntervalMs,
+        int SlotNumber);
 
     public DualShock4HidService(HubLoggerService logger)
     {
@@ -84,7 +87,7 @@ public sealed class DualShock4HidService
                 {
                     ExecuteLightbarWriteSync(
                         job.DevicePath, job.Color, job.SmallRumble, job.LargeRumble,
-                        job.FlashOn, job.FlashOff, job.BtPollIntervalMs);
+                        job.FlashOn, job.FlashOff, job.BtPollIntervalMs, job.SlotNumber);
                 }
             }
         }
@@ -141,7 +144,7 @@ public sealed class DualShock4HidService
                 var hidDevices = DeviceList.Local.GetHidDevices();
                 foreach (var dev in hidDevices)
                 {
-                    if (!IsPhysicalDualShock4(dev, activeVirtualDs4Count, out bool isBluetooth, out bool isClone))
+                    if (!IsPhysicalPlayStationPad(dev, activeVirtualDs4Count, out bool isBluetooth, out bool isDualSense, out bool isClone))
                         continue;
 
                     string path = dev.DevicePath;
@@ -161,10 +164,10 @@ public sealed class DualShock4HidService
                     }
 
                     string prodName = SafeGetProductName(dev);
-                    string? btMac = TryExtractControllerMac(dev, path, isBluetooth);
+                    string? btMac = TryExtractControllerMac(dev, path, isBluetooth, isDualSense);
                     string stableId = btMac is not null
-                        ? "ps4-mac-" + btMac.Replace(":", "").ToLowerInvariant()
-                        : "ps4-" + ComputeShortHash(path);
+                        ? (isDualSense ? "ps5-mac-" : "ps4-mac-") + btMac.Replace(":", "").ToLowerInvariant()
+                        : (isDualSense ? "ps5-" : "ps4-") + ComputeShortHash(path);
                     var tracked = new PhysicalDs4Device
                     {
                         Id = stableId,
@@ -172,11 +175,12 @@ public sealed class DualShock4HidService
                         BluetoothAddress = btMac,
                         HidRef = dev,
                         ProductName = string.IsNullOrWhiteSpace(prodName)
-                            ? (isClone ? "PS4 Controller (3rd-Party)" : "DualShock 4")
+                            ? (isDualSense ? "DualSense Wireless Controller" : isClone ? "PS4 Controller (3rd-Party)" : "DualShock 4")
                             : prodName,
                         VendorId = dev.VendorID,
                         ProductId = dev.ProductID,
                         IsBluetooth = isBluetooth,
+                        IsDualSense = isDualSense,
                         IsClone = isClone,
                         CloneCompatMode = false,
                         MaxOutputReportLength = SafeGetMaxOutputLen(dev),
@@ -193,8 +197,8 @@ public sealed class DualShock4HidService
                     TryRefreshBattery(dev, tracked);
                     tracked.LastBatteryRead = now;
                     _devices[path] = tracked;
-                    _logger.Success("PS4 HID",
-                        $"Detected {tracked.ProductName} ({(isBluetooth ? "Bluetooth" : "USB")}{(btMac is not null ? $" {btMac}" : "")}{(isClone ? ", 3rd-party" : "")}, VID:{dev.VendorID:X4} PID:{dev.ProductID:X4}, OutLen:{tracked.MaxOutputReportLength}).");
+                    _logger.Success(isDualSense ? "PS5 HID" : "PS4 HID",
+                        $"Detected {tracked.ProductName} ({(isDualSense ? "PS5 DualSense " : "")}{(isBluetooth ? "Bluetooth" : "USB")}{(btMac is not null ? $" {btMac}" : "")}{(isClone ? ", 3rd-party" : "")}, VID:{dev.VendorID:X4} PID:{dev.ProductID:X4}, OutLen:{tracked.MaxOutputReportLength}).");
 
                     // Bluetooth DS4s often take ~1s after slow-blink reconnect before responding with Report 0x11 battery.
                     // Schedule fast post-handshake retries right after the 550ms lightbar sync so battery % shows up reliably!
@@ -275,17 +279,18 @@ public sealed class DualShock4HidService
         byte largeRumble = 0,
         byte flashOn = 0,
         byte flashOff = 0,
-        byte btPollIntervalMs = 4)
+        byte btPollIntervalMs = 4,
+        int slotNumber = 1)
     {
         if (!_devices.TryGetValue(devicePath, out var tracked)) return false;
 
-        // Pure 1-way Bluetooth mode: skip outbound BT 0x11 writes completely
+        // Pure 1-way Bluetooth mode: skip outbound BT 0x11/0x31 writes completely
         if (ZeroOutputBtMode && tracked.IsBluetooth)
             return false;
 
         bool alreadyQueued = _pendingJobs.ContainsKey(devicePath);
         _pendingJobs[devicePath] = new HidOutputJob(
-            devicePath, color, smallRumble, largeRumble, flashOn, flashOff, btPollIntervalMs);
+            devicePath, color, smallRumble, largeRumble, flashOn, flashOff, btPollIntervalMs, slotNumber);
         if (!alreadyQueued)
             _outputSignal.Writer.TryWrite(devicePath);
         return true;
@@ -298,7 +303,8 @@ public sealed class DualShock4HidService
         byte largeRumble,
         byte flashOn,
         byte flashOff,
-        byte btPollIntervalMs)
+        byte btPollIntervalMs,
+        int slotNumber = 1)
     {
         if (!_devices.TryGetValue(devicePath, out var tracked)) return false;
 
@@ -313,6 +319,46 @@ public sealed class DualShock4HidService
 
         var hidDev = tracked.HidRef;
         var ledColor = CalibrateColorForDs4Led(color);
+
+        // PS5 DualSense / DualSense Edge path (USB Report 0x02 or BT Report 0x31 + Player Indicator LEDs 1-4!)
+        if (tracked.IsDualSense)
+        {
+            if (tracked.IsBluetooth)
+            {
+                byte[] dsBt = BuildDualSenseBluetoothOutputReport(ledColor, smallRumble, largeRumble, slotNumber);
+                if (TryWriteOutputReportViaControl(devicePath, dsBt))
+                {
+                    tracked.LastWrittenColor = color;
+                    tracked.HasWrittenColor = true;
+                    return true;
+                }
+                try
+                {
+                    using var stream = hidDev.Open(SharedLowPriorityOpen);
+                    stream.WriteTimeout = 350;
+                    stream.Write(dsBt);
+                    tracked.LastWrittenColor = color;
+                    tracked.HasWrittenColor = true;
+                    return true;
+                }
+                catch { return false; }
+            }
+            else
+            {
+                try
+                {
+                    using var stream = hidDev.Open(SharedLowPriorityOpen);
+                    stream.WriteTimeout = 250;
+                    byte[] dsUsb = BuildDualSenseUsbOutputReport(ledColor, smallRumble, largeRumble, slotNumber, Math.Max(48, tracked.MaxOutputReportLength));
+                    stream.Write(dsUsb);
+                    tracked.LastWrittenColor = color;
+                    tracked.HasWrittenColor = true;
+                    return true;
+                }
+                catch { return false; }
+            }
+        }
+
         bool useBtReport = tracked.IsBluetooth && tracked.MaxOutputReportLength >= 78;
 
         if (useBtReport)
@@ -460,9 +506,78 @@ public sealed class DualShock4HidService
         return buf;
     }
 
-    private static bool IsPhysicalDualShock4(HidDevice dev, int activeVirtualDs4Count, out bool isBluetooth, out bool isClone)
+    private static byte GetDualSensePlayerLedMask(int slotNumber) => slotNumber switch
+    {
+        1 => 0x04, // Center dot (P1)
+        2 => 0x0A, // Two dots (P2)
+        3 => 0x15, // Three dots (P3)
+        4 => 0x1B, // Four dots (P4)
+        _ => 0x1F  // All five dots (P5+)
+    };
+
+    /// <summary>
+    /// Official PS5 DualSense USB Output Report 0x02 (48 bytes) per Linux hid-playstation &amp; DS4Windows spec.
+    /// Sets lightbar RGB, Player Indicator LEDs (1-4), and dual-motor rumble.
+    /// </summary>
+    public static byte[] BuildDualSenseUsbOutputReport(
+        RgbColor color,
+        byte smallRumble,
+        byte largeRumble,
+        int slotNumber = 1,
+        int length = 48)
+    {
+        var buf = new byte[Math.Max(48, length)];
+        buf[0] = 0x02;
+        buf[1] = 0x03; // Enable rumble emulation
+        buf[2] = 0x14; // Enable Player LEDs (0x10) + Lightbar RGB (0x04)
+        buf[3] = smallRumble;
+        buf[4] = largeRumble;
+        buf[39] = 0x02; // LED options: brightness valid
+        buf[42] = 0x02; // Lightbar setup: fade out reset
+        buf[43] = 0x00; // Brightness: 0x00 = High
+        buf[44] = GetDualSensePlayerLedMask(slotNumber);
+        buf[45] = color.R;
+        buf[46] = color.G;
+        buf[47] = color.B;
+        return buf;
+    }
+
+    /// <summary>
+    /// Official PS5 DualSense Bluetooth Output Report 0x31 (78 bytes with 0xA2-seeded CRC-32 at bytes 74..77).
+    /// </summary>
+    public static byte[] BuildDualSenseBluetoothOutputReport(
+        RgbColor color,
+        byte smallRumble,
+        byte largeRumble,
+        int slotNumber = 1)
+    {
+        var buf = new byte[78];
+        buf[0] = 0x31;
+        buf[1] = 0x02; // DualSense BT output tag
+        buf[2] = 0x03; // Rumble flags
+        buf[3] = 0x14; // Player LEDs (0x10) + Lightbar RGB (0x04)
+        buf[4] = smallRumble;
+        buf[5] = largeRumble;
+        buf[40] = 0x02;
+        buf[43] = 0x02;
+        buf[44] = 0x00; // Brightness: High
+        buf[45] = GetDualSensePlayerLedMask(slotNumber);
+        buf[46] = color.R;
+        buf[47] = color.G;
+        buf[48] = color.B;
+
+        uint crc = ComputeDs4BtCrc32(buf, 74);
+        buf[74] = (byte)(crc & 0xFF);
+        buf[75] = (byte)((crc >> 8) & 0xFF);
+        buf[76] = (byte)((crc >> 16) & 0xFF);
+        buf[77] = (byte)((crc >> 24) & 0xFF);
+        return buf;
+    }
+
+    private static bool IsPhysicalPlayStationPad(HidDevice dev, int activeVirtualDs4Count, out bool isBluetooth, out bool isDualSense, out bool isClone)
     {
         isBluetooth = false;
+        isDualSense = false;
         isClone = false;
 
         string path = dev.DevicePath ?? "";
@@ -479,6 +594,14 @@ public sealed class DualShock4HidService
                         || pathLower.Contains("bthenum")
                         || maxIn >= 78
                         || maxOut >= 78;
+
+        if (dev.VendorID == SonyVid && GenuineDualSensePids.Contains(dev.ProductID))
+        {
+            isBluetooth = pathIsBt;
+            isDualSense = true;
+            isClone = false;
+            return true;
+        }
 
         if (dev.VendorID == SonyVid && GenuineDs4Pids.Contains(dev.ProductID))
         {
@@ -589,7 +712,31 @@ public sealed class DualShock4HidService
                 if (read <= 0) break;
 
                 byte reportId = buf[0];
-                if (reportId == 0x01 && read >= 31 && !tracked.IsBluetooth)
+                if (tracked.IsDualSense)
+                {
+                    if (reportId == 0x01 && read >= 54 && !tracked.IsBluetooth)
+                    {
+                        latestStatus = buf[53];
+                        if (attempt >= 3) break;
+                    }
+                    else if (reportId == 0x31 && read >= 55)
+                    {
+                        latestStatus = buf[54];
+                        if (attempt >= 3) break;
+                    }
+                    else if (reportId == 0x01 && tracked.IsBluetooth && !wokeBtDuringRead)
+                    {
+                        wokeBtDuringRead = true;
+                        try
+                        {
+                            var btCal = new byte[Math.Max(41, SafeGetMaxFeatureLen(dev))];
+                            btCal[0] = 0x05;
+                            stream.GetFeature(btCal);
+                        }
+                        catch { }
+                    }
+                }
+                else if (reportId == 0x01 && read >= 31 && !tracked.IsBluetooth)
                 {
                     latestStatus = buf[30];
                     if (attempt >= 3) break;
@@ -615,10 +762,37 @@ public sealed class DualShock4HidService
 
             if (latestStatus.HasValue)
             {
-                ParseBatteryByte(latestStatus.Value, tracked);
+                if (tracked.IsDualSense)
+                    ParseDualSenseBatteryByte(latestStatus.Value, tracked);
+                else
+                    ParseBatteryByte(latestStatus.Value, tracked);
             }
         }
         catch { }
+    }
+
+    private static void ParseDualSenseBatteryByte(byte raw, PhysicalDs4Device tracked)
+    {
+        int level = raw & 0x0F;
+        int status = (raw >> 4) & 0x0F;
+        if (level > 10) return;
+
+        // DualSense status nibble: 0 = discharging, 1 = charging, 2 = full
+        if (status == 2)
+        {
+            tracked.IsCharging = false;
+            tracked.BatteryPercent = 100;
+        }
+        else if (status == 1)
+        {
+            tracked.IsCharging = true;
+            tracked.BatteryPercent = Math.Clamp(level * 10 + 5, 5, 100);
+        }
+        else
+        {
+            tracked.IsCharging = false;
+            tracked.BatteryPercent = Math.Clamp(level * 10 + 5, 5, 100);
+        }
     }
 
     private static void ParseBatteryByte(byte raw, PhysicalDs4Device tracked)
@@ -672,24 +846,24 @@ public sealed class DualShock4HidService
         return table;
     }
 
-    private static string? TryExtractControllerMac(HidDevice dev, string devicePath, bool isBluetooth)
+    private static string? TryExtractControllerMac(HidDevice dev, string devicePath, bool isBluetooth, bool isDualSense = false)
     {
-        // 1. On Windows Bluetooth DS4, HidDevice.GetSerialNumber() returns the 12-hex MAC (e.g. "a05a5f9492b2")
+        // 1. On Windows Bluetooth DS4/DualSense, HidDevice.GetSerialNumber() returns the 12-hex MAC
         string? fromSerial = ControllerIdentity.NormalizeMac(SafeGetSerial(dev));
         if (fromSerial is not null)
             return fromSerial;
 
-        // 2. On Wired USB DualShock 4 (both v1 05C4 & v2 09CC), Windows HidD_GetFeature requires buffer >= MaxFeatureReportLength (typically 64)!
-        //    Feature Report 0x12 (official Sony DS4 USB MAC report) AND 0x81 both return the 6-byte hardware BT MAC
-        //    in little-endian order at buf[6]..buf[1] — unifying USB & Bluetooth identity & deduplicating simultaneous connections!
+        // 2. On Wired USB: DualSense uses Feature Report 0x09 (20 bytes), DS4 uses 0x12 (16 bytes) or 0x81 (7 bytes).
+        //    All store the 6-byte hardware BT MAC in little-endian order at buf[6]..buf[1]!
         if (!isBluetooth)
         {
             try
             {
                 using var stream = dev.Open(SharedLowPriorityOpen);
                 int featLen = Math.Max(64, SafeGetMaxFeatureLen(dev));
+                byte[] reportIds = isDualSense ? [0x09, 0x12, 0x81] : [0x12, 0x81];
 
-                foreach (byte reportId in new byte[] { 0x12, 0x81 })
+                foreach (byte reportId in reportIds)
                 {
                     try
                     {

@@ -9,7 +9,7 @@ param(
 )
 
 $AppName = "IridisPad"
-$Version = "1.5.2"
+$Version = "1.6.0"
 $InstallDir = Join-Path $env:LOCALAPPDATA "Programs\IridisPad"
 $StartMenuDir = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\IridisPad"
 $DesktopShortcut = Join-Path ([Environment]::GetFolderPath("Desktop")) "IridisPad.lnk"
